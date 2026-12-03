@@ -47,7 +47,7 @@ Where the rockgomes.com rebuild stands, and what comes next. Written for a new C
 
 24. **Every case study and experiment on the template** (PRs 56 to 69, 72). Each page was built from its own Figma sketch on the "Case studies" page (`450:10281`). Work card pictures are made with Shotkit (#73).
 
-25. **Copy confirmed by Rock** (29 Oct 2026, PRs 78 to 82): card years and copy, projects newest first (Flex Academy is card 01), final filter tags, the Romeo tab and every Experience text. No `cardToCheck` or `tagsToCheck` flags are left. Dealfront keeps its name; its line says "now called Leadfeeder" (Rock, 30 Oct). Do not rename it.
+25. **Copy confirmed by Rock** (29 Oct 2026, PRs 78 to 82): card years and copy, projects newest first (Flex Academy was card 01; on 3 Dec 2026 Rock moved Flex Academy and Formalist to cards 11 and 12, after the client work, so shipped work comes first), final filter tags, the Romeo tab and every Experience text. No `cardToCheck` or `tagsToCheck` flags are left. Dealfront keeps its name; its line says "now called Leadfeeder" (Rock, 30 Oct). Do not rename it.
 
 26. **Darker colour tokens** (#70) so text passes WCAG AA, and an automated axe test (#58, `tests/a11y.spec.ts`).
 
