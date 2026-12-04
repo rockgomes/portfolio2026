@@ -47,3 +47,10 @@ test('the Well card on the homepage links to the working prototype', async ({ pa
   await page.goto('/');
   await expect(page.locator('a.demo[href="https://well-medication-cycles.netlify.app/"]')).toHaveCount(1);
 });
+
+test('the summary links to the prototype and to the Well care home page', async ({ page }) => {
+  await page.goto(PAGE);
+  const a = page.locator('[data-case-links] a');
+  await expect(a).toHaveText(['Open the working prototype', 'Well Care Home Services']);
+  await expect(a.nth(1)).toHaveAttribute('href', 'https://well.co.uk/carehomes');
+});

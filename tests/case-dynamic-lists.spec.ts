@@ -24,7 +24,9 @@ test('summary is in the first screen on desktop', async ({ page, viewport }) => 
 test('one button opens the live demo', async ({ page }) => {
   await page.goto(PAGE);
   const a = page.locator('[data-case-links] a');
-  await expect(a).toHaveText(['Open the live demo']);
+  await expect(a).toHaveText(['Open the live demo', 'List Views in Leadfeeder Academy']);
+  await expect(a.nth(1)).toHaveAttribute('href', 'https://www.dealfront.com/resources/academy/our-additional-products-and-tools/streamline-your-workflow-with-list-views');
+  await expect(a.nth(1)).not.toHaveClass(/btn-primary/);
   await expect(a.nth(0)).toHaveAttribute('href', DEMO);
   await expect(a.nth(0)).toHaveClass(/btn-primary/);
 });
