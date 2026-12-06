@@ -62,13 +62,13 @@ test('pictures are sharp: 2x files, shown at their real size', async ({ page }) 
   expect(await screen.evaluate((img: HTMLImageElement) => img.width)).toBeLessThanOrEqual(1280);
 });
 
-test('pins: the Button has 2 parts, the screens have 7 and 5', async ({ page }) => {
+test('pins: the Button has 2 parts, the screens pin only decisions (3 and 1)', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#button [data-inspect] [data-layer]')).toHaveCount(2);
   const screens = page.locator('#product [data-inspect]');
   await expect(screens).toHaveCount(2);
-  await expect(screens.nth(0).locator('[data-layer]')).toHaveCount(7);
-  await expect(screens.nth(1).locator('[data-layer]')).toHaveCount(5);
+  await expect(screens.nth(0).locator('[data-layer]')).toHaveCount(3);
+  await expect(screens.nth(1).locator('[data-layer]')).toHaveCount(1);
 });
 
 test('hidden from the homepage until its card is ready', async ({ page }) => {

@@ -120,21 +120,13 @@ export const buttonPins: Pin[] = [
 export const buttonPinTokens: Record<string, [string, string]> = Object.fromEntries(['color/button/primary/bg', 'color/button/primary/fg'].map((t) => [t, [well(t), well(t)]]));
 export const buttonPinSpaces: Record<string, string> = { radius: '8', 'padding-y': '8', 'padding-x': '32' };
 
-/** The patients tab of a care home (1280 x 900). */
+/** The patients tab of a care home (1280 x 900). Each pin says a decision, not the name of the part (Rock, 2026-12-06). */
 export const patientsPins: Pin[] = [
-  { name: 'Navigation', kind: 'Back-office navigation', x: 6, y: 76, w: 44, h: 288 },
-  { name: 'Header', kind: 'Care home header', x: 80, y: 81, w: 1176, h: 127 },
-  { name: 'Tabs', kind: 'Tabs', x: 96, y: 176, w: 640, h: 32 },
-  { name: 'Segmented', kind: 'Segmented control', x: 80, y: 233, w: 299, h: 35 },
-  { name: 'Button', kind: 'Button, secondary', x: 1117, y: 233, w: 139, h: 35 },
-  { name: 'Input', kind: 'Input', x: 103, y: 304, w: 336, h: 36 },
-  { name: 'Table', kind: 'Table', x: 103, y: 354, w: 1129, h: 524 },
+  { name: 'Navigation', kind: 'Navigation: starts collapsed, with an expanded version for when it is needed', x: 6, y: 76, w: 44, h: 288 },
+  { name: 'Header', kind: 'Care home header: not in the kit. Beds and occupancy at the top, so the manager sees how full the home is', x: 80, y: 81, w: 1176, h: 127 },
+  { name: 'Segmented', kind: 'Segmented control: plain at rest, Well colour only on the selected option', x: 80, y: 233, w: 299, h: 35 },
 ];
 /** One order, opened from the cycle view (1280 x 897). */
 export const orderPins: Pin[] = [
-  { name: 'Dialog', kind: 'Dialog', x: 178, y: 42, w: 923, h: 812 },
-  { name: 'Badge', kind: 'Badge', x: 202, y: 66, w: 132, h: 20 },
-  { name: 'Table', kind: 'Table', x: 202, y: 278, w: 430, h: 280 },
-  { name: 'Alert', kind: 'Alert', x: 684, y: 508, w: 356, h: 46 },
-  { name: 'Buttons', kind: 'Button, secondary and primary', x: 650, y: 794, w: 428, h: 36 },
+  { name: 'Badge', kind: 'Badge: many states with generic meanings, so it uses a wide range of colours. Bright colours are fills and dots, the text on them stays dark to pass contrast', x: 202, y: 66, w: 132, h: 20 },
 ];
