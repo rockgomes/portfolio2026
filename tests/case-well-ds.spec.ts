@@ -28,25 +28,30 @@ test('the contrast table works the numbers out, and every Well pair passes', asy
   await expect(page.locator('[data-contrast-table] [data-well]', { hasText: 'fails' })).toHaveCount(0);
 });
 
-test('the playground is the homepage properties panel, with the Well Button', async ({ page }) => {
+test('the playground is the homepage card, twice: the Well Button and the Well Input, side by side', async ({ page }) => {
   await page.goto(PAGE);
-  const panel = page.locator('[data-pg="button"]');
-  const button = panel.locator('[data-pg-demo]');
-  await expect(panel.locator('.props')).toHaveCount(1);
+  const cards = page.locator('[data-well-pg] .spec');
+  await expect(cards).toHaveCount(2);
+  const [a, b] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
+  if ((page.viewportSize()?.width ?? 0) > 1040) expect(Math.round(a!.y)).toBe(Math.round(b!.y));
+  const card = page.locator('[data-pg="button"]');
+  const button = card.locator('[data-pg-demo]');
   await expect(button).toHaveCSS('background-color', 'rgb(1, 76, 107)');
-  await expect(panel.locator('[data-pg-lines] li').first()).toContainText('color/button/primary/bg');
-  await panel.locator('[data-prop="state"]').click();
-  await expect(panel.locator('[data-prop="state"]')).toHaveText('Hover ▾');
+  await card.locator('[data-prop="state"]').click();
+  await expect(card.locator('[data-prop="state"]')).toHaveText('Hover ▾');
   await expect(button).toHaveCSS('background-color', 'rgb(1, 61, 86)');
-  await panel.locator('[data-prop="variant"]').click();
-  await panel.locator('[data-prop="variant"]').click();
-  await expect(panel.locator('[data-prop="variant"]')).toHaveText('Destructive ▾');
-  await expect(panel.locator('[data-pg-lines] li').first()).toContainText('color/button/destructive/bg-hover');
-  await panel.locator('[data-prop="label"]').fill('Save');
+  await card.locator('[data-prop="label"]').fill('Save');
   await expect(button).toContainText('Save');
-  await panel.locator('[data-prop="show"]').click();
-  await expect(button.locator('[data-ico]:visible')).toHaveCount(0);
-  await expect(page.locator('[data-well-pg]')).not.toContainText('shadcn');
+  await card.locator('[data-prop="show"]').click();
+  await expect(card.locator('[data-icon]')).toBeHidden();
+});
+
+test('the Input card: its error state uses the error token', async ({ page }) => {
+  await page.goto(PAGE);
+  const card = page.locator('[data-pg="input"]');
+  for (let i = 0; i < 3; i++) await card.locator('[data-prop="state"]').click();
+  await expect(card.locator('[data-prop="state"]')).toHaveText('Error ▾');
+  await expect(card.locator('[data-field]')).toHaveCSS('border-color', 'rgb(216, 6, 6)');
 });
 
 test('pictures are sharp: 2x files, shown at their real size', async ({ page }) => {
@@ -55,19 +60,6 @@ test('pictures are sharp: 2x files, shown at their real size', async ({ page }) 
   await screen.scrollIntoViewIfNeeded();
   await expect.poll(() => screen.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(2560);
   expect(await screen.evaluate((img: HTMLImageElement) => img.width)).toBeLessThanOrEqual(1280);
-});
-
-test('the Input tab shows the Input, and its error state uses the error token', async ({ page }) => {
-  await page.goto(PAGE);
-  const pg = page.locator('[data-well-pg]');
-  await expect(pg.locator('[data-pg="input"]')).toBeHidden();
-  await pg.getByRole('tab', { name: 'Input' }).click();
-  const panel = pg.locator('[data-pg="input"]');
-  await expect(panel).toBeVisible();
-  for (let i = 0; i < 3; i++) await panel.locator('[data-prop="state"]').click();
-  await expect(panel.locator('[data-prop="state"]')).toHaveText('Error ▾');
-  await expect(panel.locator('[data-field]')).toHaveCSS('border-color', 'rgb(216, 6, 6)');
-  await expect(panel.locator('[data-pg-lines]')).toContainText('color/feedback/error');
 });
 
 test('pins: the Button has 2 parts, the screens have 7 and 5', async ({ page }) => {

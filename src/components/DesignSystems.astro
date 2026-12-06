@@ -3,6 +3,7 @@
 import SectionHeader from './SectionHeader.astro';
 import Glyph from './Glyph.astro';
 import PropsPanel from './PropsPanel.astro';
+import SpecCard from './SpecCard.astro';
 const systems = [
   { label: 'Inbank DS', name: 'Inbank', when: '2023 - 2025', facts: ['Built from scratch right after the rebrand', 'One system for checkout in four countries and the back-office', 'Accessibility rules (WCAG) built in before the audit'], tags: ['Tokens', 'Components', 'Accessibility'] },
   { label: 'Bigbank DS', name: 'Bigbank', when: '2016 - 2020', facts: ['Built together with one other designer', 'A component library in code, used directly in the product', 'One system for every branch and market'], tags: ['Components', 'Code', 'Research'] },
@@ -45,9 +46,7 @@ const chains = [
     <div class="specimens">
       <p class="how t-mono-label">how I build them</p>
       <div class="spec-grid">
-        <article class="spec">
-          <h3 class="spec-h"><span class="t-heading-item">One button set with variants</span></h3>
-          <div class="area">
+        <SpecCard title="One button set with variants" caption="One component set with Variant, State and Size. Teams pick a combination, so nobody copies a button and changes it.">
             <div class="set-wrap">
             <p class="fig t-mono-label"><Glyph kind="master" /> Button<span class="pick" data-pick></span></p>
             <div class="set" role="group" aria-label="Button variants: pick one" data-set>
@@ -56,13 +55,9 @@ const chains = [
               ))}
             </div>
             </div>
-          </div>
-          <p class="cap t-body-small">One component set with Variant, State and Size. Teams pick a combination, so nobody copies a button and changes it.</p>
-        </article>
+        </SpecCard>
 
-        <article class="spec">
-          <h3 class="spec-h"><span class="t-heading-item">Properties for small changes</span></h3>
-          <div class="area" data-drag-bounds>
+        <SpecCard title="Properties for small changes" bounds caption="Text, boolean and instance-swap properties handle small changes. I use variants only for real visual changes, so the set stays small.">
             <PropsPanel name="Button" label="Button properties" draggable rows={[
               { kind: 'variant', name: 'Variant', key: 'variant', value: 'Primary' },
               { kind: 'variant', name: 'State', key: 'state', value: 'Default' },
@@ -73,13 +68,9 @@ const chains = [
             ]}>
               <span class="btn-demo" data-btn data-variant="Primary" data-state="Default" data-size="Medium" aria-hidden="true"><span class="ico t-mono-small" data-icon>+</span><span data-label>Save as view</span></span>
             </PropsPanel>
-          </div>
-          <p class="cap t-body-small">Text, boolean and instance-swap properties handle small changes. I use variants only for real visual changes, so the set stays small.</p>
-        </article>
+        </SpecCard>
 
-        <article class="spec">
-          <h3 class="spec-h"><span class="t-heading-item">Three layers of tokens</span></h3>
-          <div class="area">
+        <SpecCard title="Three layers of tokens" caption="Primitives hold the raw values. Semantic tokens say where each value is used. Components use only semantic tokens, so a rebrand changes only tokens.">
             <div class="chains t-mono-small" data-chains>
               {chains.map((c, i) => (
                 <p class="chain" data-brand-row={i === 0 ? '' : undefined}>
@@ -89,21 +80,15 @@ const chains = [
               ))}
             </div>
             <p class="hint t-mono-label">click the first swatch to rebrand the buttons above</p>
-          </div>
-          <p class="cap t-body-small">Primitives hold the raw values. Semantic tokens say where each value is used. Components use only semantic tokens, so a rebrand changes only tokens.</p>
-        </article>
+        </SpecCard>
 
-        <article class="spec">
-          <h3 class="spec-h"><span class="t-heading-item">Dark and light modes</span></h3>
-          <div class="area">
+        <SpecCard title="Dark and light modes" caption="One set of components with a Dark and a Light mode. This page switches between them, and no frame is copied.">
             <div class="modes" aria-hidden="true">
               <div class="mode" data-theme-sample="dark"><p class="ml t-mono-label">mode: dark<span class="here" data-here="dark"> · this page</span></p><div class="sample"><p class="st">Dynamic Lists</p><p class="sd t-body-small">One list, many views.</p><span class="stag ui-tag">Data, SaaS</span></div></div>
               <div class="mode" data-theme-sample="light"><p class="ml t-mono-label">mode: light<span class="here" data-here="light"> · this page</span></p><div class="sample"><p class="st">Dynamic Lists</p><p class="sd t-body-small">One list, many views.</p><span class="stag ui-tag">Data, SaaS</span></div></div>
             </div>
             <button type="button" class="btn" data-mode-switch>Switch this page to dark</button>
-          </div>
-          <p class="cap t-body-small">One set of components with a Dark and a Light mode. This page switches between them, and no frame is copied.</p>
-        </article>
+        </SpecCard>
       </div>
     </div>
   </div>
@@ -133,10 +118,6 @@ const chains = [
   .specimens { display: flex; flex-direction: column; gap: var(--space-24); }
   .how { margin: 0; color: var(--color-annotation-measure); }
   .spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24); }
-  .spec { display: flex; flex-direction: column; gap: 14px; padding: var(--space-24); background: var(--color-surface-raised); border: 1px solid var(--color-border-strong); min-width: 0; }
-  .spec-h { margin: 0; display: flex; gap: 10px; align-items: baseline; color: var(--color-text-primary); }
-  .area { flex: 1 0 auto; min-height: 230px; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; padding: var(--space-32) var(--space-24); background: var(--color-surface-stage); overflow: hidden; }
-  .cap { margin: 0; color: var(--color-text-secondary); }
   /* The set's name sits on its top-left corner, like an instance's name in the Properties card */
   .set-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
   .set { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border: 1px dashed var(--color-figma-component); border-radius: 4px; }
@@ -190,7 +171,6 @@ const chains = [
   @media (max-width: 1040px) { .spec-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 860px) { .systems { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 560px) {
-    .area { height: auto; min-height: 230px; overflow-x: auto; justify-content: flex-start; align-items: flex-start; }
     .modes { flex-direction: column; align-items: flex-start; }
     .chain { flex-wrap: wrap; white-space: normal; } .prim, .sem, .use { width: auto; }
   }

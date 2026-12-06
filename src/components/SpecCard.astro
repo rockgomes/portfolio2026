@@ -1,0 +1,19 @@
+---
+// One "how I build them" card (Figma Section / Design systems 48:1690): a title, a grey area with a small working
+// tool, and a caption. Used by the homepage design systems section and the Well design system case study, two per row.
+// `bounds` marks the area as the box a draggable instance stays inside.
+interface Props { title: string; caption: string; bounds?: boolean }
+const { title, caption, bounds = false } = Astro.props;
+---
+<article class="spec">
+  <h3 class="spec-h"><span class="t-heading-item">{title}</span></h3>
+  <div class="area" data-drag-bounds={bounds ? '' : undefined}><slot /></div>
+  <p class="cap t-body-small">{caption}</p>
+</article>
+<style>
+  .spec { display: flex; flex-direction: column; gap: 14px; padding: var(--space-24); background: var(--color-surface-raised); border: 1px solid var(--color-border-strong); min-width: 0; }
+  .spec-h { margin: 0; display: flex; gap: 10px; align-items: baseline; color: var(--color-text-primary); }
+  .area { flex: 1 0 auto; min-height: 230px; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; padding: var(--space-32) var(--space-24); background: var(--color-surface-stage); overflow: hidden; }
+  .cap { margin: 0; color: var(--color-text-secondary); }
+  @media (max-width: 560px) { .area { height: auto; min-height: 230px; overflow-x: auto; justify-content: flex-start; align-items: flex-start; } }
+</style>

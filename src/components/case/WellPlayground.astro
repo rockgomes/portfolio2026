@@ -1,156 +1,98 @@
 ---
-// The Well playground (sketch 719:1628): the homepage "Properties for small changes" panel (PropsPanel.astro), with
-// the Well Button and Input as the instance. They are rebuilt in HTML and CSS with the token values from the Figma
-// file (src/data/well-ds.ts), and the rows are the component properties in that file. Under the panel, the tokens
-// the current state uses. The values change on click, as on the homepage.
-import Tabs from '../Tabs.astro';
-import Proof from './Proof.astro';
+// The Well Button and Input in the homepage "Properties for small changes" card (SpecCard.astro and PropsPanel.astro,
+// the same ones as the homepage), two per row as on the homepage. Same logic as there: click a value in the panel and
+// it changes. The rows are the component properties in the Figma file, and the colours are the Well tokens
+// (src/data/well-ds.ts).
+import SpecCard from '../SpecCard.astro';
 import PropsPanel from '../PropsPanel.astro';
-import { variants, buttonStates, sizes, inputStates, icons, buttonLook, inputLook, well, type Look } from '../../data/well-ds';
+import { variants, buttonStates, inputStates, buttonLook, inputLook, well, type Look } from '../../data/well-ds';
 const css = (l: Look) => Object.entries(l.vars).map(([k, v]) => `${k}:${v}`).join(';');
-const b0 = buttonLook(0, 0); const i0 = inputLook(0);
-const [h, px, fs, lh] = sizes.Default;
-const frame = `background:${well('color/surface/default')}`; // the Well components sit on a Well surface in both themes, as in Figma
-// Lucide icons, the set the Well file uses
-const svg: Record<(typeof icons)[number], string> = {
-  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
-  'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
-  check: '<path d="M20 6 9 17l-5-5"/>',
-};
 ---
-<div class="pg" data-well-pg data-variants={JSON.stringify(variants)} data-bstates={JSON.stringify(buttonStates)} data-istates={JSON.stringify(inputStates)} data-sizes={JSON.stringify(Object.keys(sizes))} data-icons={JSON.stringify(icons)}>
-  <Tabs class="ctrl" label="Component" id="wpg" tabs={['Button', 'Input']} />
-  <div class="panels">
-    <div class="panel" id="wpg-panel-0" role="tabpanel" aria-labelledby="wpg-tab-0" data-pg="button">
-      <Proof caption="Click a value in the panel to change it.">
-        <div class="area">
-          <PropsPanel name="Button" label="Well Button properties" rows={[
-            { kind: 'variant', name: 'Variant', key: 'variant', value: variants[0] },
-            { kind: 'variant', name: 'State', key: 'state', value: buttonStates[0] },
-            { kind: 'variant', name: 'Size', key: 'size', value: 'Default' },
-            { kind: 'text', name: 'Button text', key: 'label', value: 'Add patients', id: 'wpg-label' },
-            { kind: 'bool', name: 'Show left icon', key: 'show', value: true },
-            { kind: 'swap', name: 'Left icon', key: 'icon', value: icons[0] },
-          ]}>
-            <span class="frame" style={frame}>
-              <span class="wb" data-pg-demo aria-hidden="true" style={`${css(b0)};--h:${h}px;--px:${px}px;--fs:${fs}px;--lh:${lh}px`}>
-                <i class="spin" hidden></i>
-                {icons.map((ic, i) => <svg class="ico" data-ico={ic} style={i !== 0 ? 'display:none' : undefined} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={svg[ic]} />)}
-                <span data-label>Add patients</span>
-              </span>
-            </span>
-          </PropsPanel>
-        </div>
-      </Proof>
-      <ul class="lines" data-pg-lines aria-live="polite" aria-label="Tokens of this button state">
-        {b0.lines.map((l) => <li><span class="sw" style={l.color && `background:${l.color}`} aria-hidden="true"></span><code>{l.token}</code><span class="what">{l.what} · {l.value}</span></li>)}
-      </ul>
+<div class="pg" data-well-pg data-variants={JSON.stringify(variants)} data-bstates={JSON.stringify(buttonStates)} data-istates={JSON.stringify(inputStates)} data-req={well('color/feedback/error')}>
+  <SpecCard title="The Well Button" bounds caption="Six variants, five states and three sizes, from the Button set in the Figma file.">
+    <div data-pg="button">
+      <PropsPanel name="Button" label="Well Button properties" rows={[
+        { kind: 'variant', name: 'Variant', key: 'variant', value: variants[0] },
+        { kind: 'variant', name: 'State', key: 'state', value: buttonStates[0] },
+        { kind: 'variant', name: 'Size', key: 'size', value: 'Medium' },
+        { kind: 'text', name: 'Label', key: 'label', value: 'Add patients', id: 'wpg-label' },
+        { kind: 'bool', name: 'Show icon', key: 'show', value: true },
+        { kind: 'swap', name: 'Icon', key: 'icon', value: 'plus' },
+      ]}>
+        <span class="btn-demo" data-pg-demo data-size="Medium" aria-hidden="true" style={css(buttonLook(0, 0))}><span class="ico t-mono-small" data-icon>+</span><span data-label>Add patients</span></span>
+      </PropsPanel>
     </div>
-    <div class="panel" id="wpg-panel-1" role="tabpanel" aria-labelledby="wpg-tab-1" data-pg="input" hidden>
-      <Proof caption="Click a value in the panel to change it.">
-        <div class="area">
-          <PropsPanel name="Input" label="Well Input properties" rows={[
-            { kind: 'variant', name: 'State', key: 'state', value: inputStates[0] },
-            { kind: 'text', name: 'Label', key: 'label', value: 'NHS number', id: 'wpg-in-label' },
-            { kind: 'text', name: 'Placeholder', key: 'placeholder', value: '123 456 7890', id: 'wpg-in-ph' },
-            { kind: 'bool', name: 'Show description', key: 'show', value: true },
-            { kind: 'bool', name: 'Mandatory', key: 'mandatory', value: true },
-          ]}>
-            <span class="frame" style={frame}>
-              <span class="wi" data-pg-demo aria-hidden="true" style={css(i0)}>
-                <span class="lab"><span data-label>NHS number</span><span class="req" data-req>*</span></span>
-                <span class="field" data-field>123 456 7890</span>
-                <span class="help" data-help>10 digits, from the prescription.</span>
-              </span>
-            </span>
-          </PropsPanel>
-        </div>
-      </Proof>
-      <ul class="lines" data-pg-lines aria-live="polite" aria-label="Tokens of this input state">
-        {i0.lines.map((l) => <li><span class="sw" style={l.color && `background:${l.color}`} aria-hidden="true"></span><code>{l.token}</code><span class="what">{l.what} · {l.value}</span></li>)}
-      </ul>
+  </SpecCard>
+  <SpecCard title="The Well Input" bounds caption="Five states, with a label, a description and a mandatory mark, from the Input set in the Figma file.">
+    <div data-pg="input">
+      <PropsPanel name="Input" label="Well Input properties" rows={[
+        { kind: 'variant', name: 'State', key: 'state', value: inputStates[0] },
+        { kind: 'text', name: 'Label', key: 'label', value: 'NHS number', id: 'wpg-in-label' },
+        { kind: 'bool', name: 'Show description', key: 'show', value: true },
+        { kind: 'bool', name: 'Mandatory', key: 'mandatory', value: true },
+      ]}>
+        <span class="in-demo" data-pg-demo aria-hidden="true" style={css(inputLook(0))}>
+          <span class="lab"><span data-label>NHS number</span><span class="req" data-req>*</span></span>
+          <span class="field" data-field>123 456 7890</span>
+          <span class="help" data-help>10 digits, from the prescription.</span>
+        </span>
+      </PropsPanel>
     </div>
-  </div>
+  </SpecCard>
 </div>
 <style>
-  .pg { display: flex; flex-direction: column; gap: var(--space-24); min-width: 0; }
-  .pg > :global(.ctrl) { align-self: flex-start; }
-  .panel { display: flex; flex-direction: column; gap: var(--space-24); min-width: 0; }
-  /* Same canvas as the homepage card: centred, with room around the panel */
-  .area { min-height: 320px; display: flex; align-items: center; justify-content: center; padding: var(--space-48) var(--space-24); overflow-x: auto; }
-  /* A white frame on the canvas, as in Figma, so the Well colours read the same in both themes */
-  .frame { display: inline-flex; padding: var(--space-24); border-radius: 4px; }
-  .wb { display: inline-flex; align-items: center; gap: 8px; height: var(--h); padding: 0 var(--px); border-radius: 8px; border: 1px solid var(--bd); background: var(--bg); color: var(--fg); font: 500 var(--fs) / var(--lh) var(--font-sans); white-space: nowrap; box-shadow: var(--ring); outline: 1px solid var(--color-figma-component); outline-offset: 2px; }
-  .ico { width: 16px; height: 16px; flex: none; }
-  .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
-  @media (prefers-reduced-motion: no-preference) { .spin { animation: wpg-spin 0.9s linear infinite; } }
-  @keyframes wpg-spin { to { transform: rotate(360deg); } }
-  .wi { display: flex; flex-direction: column; gap: 8px; width: 260px; opacity: var(--op); font: 400 14px / 20px var(--font-sans); outline: 1px solid var(--color-figma-component); outline-offset: 4px; }
-  .lab { font-weight: 500; color: var(--label); }
+  /* Two cards per row, as on the homepage (.spec-grid in DesignSystems.astro) */
+  .pg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24); }
+  @media (max-width: 1040px) { .pg { grid-template-columns: minmax(0, 1fr); } }
+  /* The homepage demo button (.btn-demo in DesignSystems.astro), in the Well colours */
+  .btn-demo { display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: var(--radius-control); background: var(--bg); color: var(--fg); border: 1px solid var(--bd); box-shadow: var(--ring); outline: 1px solid var(--color-figma-component); outline-offset: 2px; font: 500 12.5px/18px var(--font-sans); white-space: nowrap; }
+  .btn-demo[data-size='Small'] { padding: 3px 8px; font-size: 12px; }
+  .btn-demo[data-size='Large'] { padding: 8px 14px; font-size: 14px; }
+  .in-demo { display: flex; flex-direction: column; gap: 6px; width: 180px; opacity: var(--op); font: 400 12.5px/18px var(--font-sans); outline: 1px solid var(--color-figma-component); outline-offset: 2px; }
+  .lab { font-weight: 500; color: var(--color-text-primary); }
   .req { color: var(--req); margin-left: 2px; }
-  .field { display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--bd); background: var(--bg); color: var(--text); box-shadow: var(--ring); }
-  .help { color: var(--help); }
-  /* The lines are redrawn by the script, so their styles are global under .lines */
-  .lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }
-  .lines :global(li) { display: grid; grid-template-columns: 22px auto minmax(0, 1fr); gap: var(--space-12); align-items: center; }
-  .lines :global(.sw) { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--color-border-strong); }
-  .lines :global(code) { font: var(--type-mono-body); color: var(--color-text-primary); overflow-wrap: anywhere; }
-  .lines :global(.what) { font: var(--type-body-small); color: var(--color-text-secondary); overflow-wrap: anywhere; }
-  @media (max-width: 560px) { .area { justify-content: flex-start; } .lines :global(li) { grid-template-columns: 22px minmax(0, 1fr); } .lines :global(.what) { grid-column: 2; } }
+  .field { display: flex; align-items: center; height: 30px; padding: 0 10px; border-radius: var(--radius-control); border: 1px solid var(--bd); background: var(--bg); color: var(--text); box-shadow: var(--ring); }
+  /* Text outside the field is on the card, so it uses the site's text colours, as the homepage demo does */
+  .help { color: var(--color-text-secondary); }
 </style>
 <script>
-  import { bindChoice } from '../../lib/choice';
   import { gsap, reduceMotion } from '../../lib/motion';
-  import { sizes, buttonLook, inputLook, well, type Look } from '../../data/well-ds';
+  import { buttonLook, inputLook, type Look } from '../../data/well-ds';
 
-  const REQ = well('color/feedback/error');
+  // The same logic as the homepage card (DesignSystems.astro): each click moves a value to the next one.
   document.querySelectorAll<HTMLElement>('[data-well-pg]').forEach((pg) => {
-    const tabs = [...pg.querySelectorAll<HTMLElement>(':scope > .ctrl [role="tab"]')];
-    bindChoice({ options: tabs, panels: tabs.map((t) => pg.querySelector<HTMLElement>(`#${t.getAttribute('aria-controls')}`)), box: pg.querySelector<HTMLElement>('.panels')! });
     const list = (k: string): string[] => JSON.parse(pg.dataset[k]!);
-    const VARIANTS = list('variants'), BSTATES = list('bstates'), ISTATES = list('istates'), SIZES = list('sizes'), ICONS = list('icons');
+    const VARIANTS = list('variants'), BSTATES = list('bstates'), ISTATES = list('istates'), SIZES = ['Small', 'Medium', 'Large'];
+    const ICONS = [['plus', '+'], ['arrow', '→'], ['check', '✓']];
     const next = (l: string[], v: string) => l[(l.indexOf(v) + 1) % l.length];
     const pop = (el: Element) => { if (!reduceMotion()) gsap.fromTo(el, { scale: 0.94 }, { scale: 1, duration: 0.3, ease: 'back.out(2.2)' }); };
-
-    pg.querySelectorAll<HTMLElement>('[data-pg]').forEach((panel) => {
-      const isButton = panel.dataset.pg === 'button';
-      const demo = panel.querySelector<HTMLElement>('[data-pg-demo]')!;
-      const lines = panel.querySelector<HTMLElement>('[data-pg-lines]')!;
-      const $ = (sel: string) => panel.querySelector<HTMLElement>(sel)!;
-      const st = { variant: VARIANTS[0], state: (isButton ? BSTATES : ISTATES)[0], size: 'Default', show: true, mandatory: true, icon: ICONS[0] };
+    pg.querySelectorAll<HTMLElement>('[data-pg]').forEach((card) => {
+      const isButton = card.dataset.pg === 'button';
+      const $ = (sel: string) => card.querySelector<HTMLElement>(sel)!;
+      const demo = $('[data-pg-demo]');
+      const st = { variant: VARIANTS[0], state: (isButton ? BSTATES : ISTATES)[0], size: 'Medium', show: true, mandatory: true, icon: 0 };
       const setValue = (prop: string, name: string, val: string) => { const b = $(`[data-prop="${prop}"]`); b.textContent = `${val} ▾`; b.setAttribute('aria-label', `${name}: ${val}. Change`); };
       const paint = () => {
         const look: Look = isButton ? buttonLook(VARIANTS.indexOf(st.variant), BSTATES.indexOf(st.state)) : inputLook(ISTATES.indexOf(st.state));
         Object.entries(look.vars).forEach(([k, v]) => demo.style.setProperty(k, v));
-        $(`[data-prop="show"]`).setAttribute('aria-checked', String(st.show));
+        setValue('state', 'State', st.state);
+        $('[data-prop="show"]').setAttribute('aria-checked', String(st.show));
         if (isButton) {
-          setValue('variant', 'Variant', st.variant); setValue('state', 'State', st.state); setValue('size', 'Size', st.size);
-          $('[data-icon-name]').textContent = st.icon; $('[data-prop="icon"]').setAttribute('aria-label', `Left icon: ${st.icon}. Change`);
-          const [h, px, fs, lh] = sizes[st.size as keyof typeof sizes];
-          Object.entries({ '--h': h, '--px': px, '--fs': fs, '--lh': lh }).forEach(([k, v]) => demo.style.setProperty(k, `${v}px`));
-          const loading = st.state === 'Loading';
-          demo.querySelector<HTMLElement>('.spin')!.hidden = !loading;
-          demo.querySelectorAll<SVGElement>('[data-ico]').forEach((s) => { s.style.display = loading || !st.show || s.dataset.ico !== st.icon ? 'none' : ''; });
-          demo.dataset.state = st.state;
+          setValue('variant', 'Variant', st.variant); setValue('size', 'Size', st.size);
+          demo.dataset.size = st.size;
+          $('[data-icon]').hidden = !st.show; $('[data-icon]').textContent = ICONS[st.icon][1];
+          $('[data-icon-name]').textContent = ICONS[st.icon][0];
+          $('[data-prop="icon"]').setAttribute('aria-label', `Icon: ${ICONS[st.icon][0]}. Change`);
         } else {
-          setValue('state', 'State', st.state);
           $('[data-prop="mandatory"]').setAttribute('aria-checked', String(st.mandatory));
-          demo.style.setProperty('--req', REQ);
+          demo.style.setProperty('--req', pg.dataset.req!);
           $('[data-req]').hidden = !st.mandatory;
           $('[data-help]').hidden = !st.show && st.state !== 'Error';
           $('[data-help]').textContent = st.state === 'Error' ? 'Enter a 10 digit NHS number.' : '10 digits, from the prescription.';
-          const ph = panel.querySelector<HTMLInputElement>('[data-prop="placeholder"]')!;
-          $('[data-field]').textContent = st.state === 'Filled' ? '485 777 3456' : ph.value || ' ';
-          demo.dataset.state = st.state;
+          $('[data-field]').textContent = st.state === 'Filled' ? '485 777 3456' : '123 456 7890';
         }
-        lines.replaceChildren(...look.lines.map((l) => {
-          const li = document.createElement('li');
-          const sw = Object.assign(document.createElement('span'), { className: 'sw' }); sw.setAttribute('aria-hidden', 'true'); if (l.color) sw.style.background = l.color;
-          li.append(sw, Object.assign(document.createElement('code'), { textContent: l.token }), Object.assign(document.createElement('span'), { className: 'what', textContent: `${l.what} · ${l.value}` }));
-          return li;
-        }));
       };
-      panel.querySelector('.props')!.addEventListener('click', (e) => {
+      $('.props').addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-prop]'); if (!b) return;
         const prop = b.dataset.prop;
         if (prop === 'variant') st.variant = next(VARIANTS, st.variant);
@@ -158,12 +100,11 @@ const svg: Record<(typeof icons)[number], string> = {
         else if (prop === 'size') st.size = next(SIZES, st.size);
         else if (prop === 'show') st.show = !st.show;
         else if (prop === 'mandatory') st.mandatory = !st.mandatory;
-        else if (prop === 'icon') st.icon = next(ICONS, st.icon);
+        else if (prop === 'icon') st.icon = (st.icon + 1) % ICONS.length;
         else return;
         paint(); pop(demo);
       });
       $('[data-prop="label"]').addEventListener('input', (e) => { $('[data-label]').textContent = (e.target as HTMLInputElement).value || ' '; });
-      if (!isButton) $('[data-prop="placeholder"]').addEventListener('input', () => paint());
       paint();
     });
   });
