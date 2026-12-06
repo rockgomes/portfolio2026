@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 // The Well design system case study (Figma sketch 719:1628). The page shows the system itself: the colour wall, the
-// Button taken apart, the contrast table, a playground that swaps Well's tokens for the kit's, and real screens with pins.
+// Button taken apart, the contrast table, a playground for the Button and the Input, and real screens with pins.
 const PAGE = '/project/well---design-system';
 
 test('summary and sections', async ({ page }) => {
@@ -29,20 +29,27 @@ test('the contrast table works the numbers out: the kit red fails, the Well red 
   await expect(page.locator('[data-contrast-table] [data-well]', { hasText: 'fails' })).toHaveCount(0);
 });
 
-test('the playground swaps the tokens of the Button', async ({ page }) => {
+test('the playground draws the Button with the tokens of the picked state', async ({ page }) => {
   await page.goto(PAGE);
   const panel = page.locator('[data-pg="button"]');
   const button = panel.locator('[data-pg-demo]');
   await expect(button).toHaveCSS('background-color', 'rgb(1, 76, 107)');
   await expect(panel.locator('[data-pg-lines] li').first()).toContainText('color/button/primary/bg');
-  await panel.getByRole('radio', { name: 'shadcn' }).click();
-  await expect(button).toHaveCSS('background-color', 'rgb(23, 23, 23)');
-  await expect(panel.locator('[data-pg-lines] li').first()).toContainText('base/primary');
-  await panel.getByRole('radio', { name: 'Well' }).click();
+  await panel.getByRole('radio', { name: 'Hover' }).click();
+  await expect(button).toHaveCSS('background-color', 'rgb(1, 61, 86)');
   await panel.getByRole('radio', { name: 'Destructive' }).click();
   await panel.getByRole('radio', { name: 'Disabled' }).click();
   await expect(button).toBeDisabled();
   await expect(panel.locator('[data-pg-lines] li').first()).toContainText('color/button/destructive/bg-disabled');
+  await expect(page.locator('[data-well-pg]')).not.toContainText('shadcn');
+});
+
+test('pictures are sharp: 2x files, shown at their real size', async ({ page }) => {
+  await page.goto(PAGE);
+  const screen = page.locator('#product [data-inspect] img').first();
+  await screen.scrollIntoViewIfNeeded();
+  await expect.poll(() => screen.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(2560);
+  expect(await screen.evaluate((img: HTMLImageElement) => img.width)).toBeLessThanOrEqual(1280);
 });
 
 test('the Input tab shows the Input, and its error state uses the error token', async ({ page }) => {

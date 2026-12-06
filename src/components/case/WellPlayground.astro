@@ -1,15 +1,14 @@
 ---
 // The Well playground (sketch 719:1628): the Button and the Input rebuilt in HTML and CSS, drawn with the token values
-// from the Figma file (src/data/well-ds.ts). The "Tokens" switch swaps Well's tokens for the kit's own, so the same
-// component shows before and after. Under it, the tokens the current state uses. Every choice is a shared control
+// from the Figma file (src/data/well-ds.ts). Under each component, the tokens its current state uses. Every choice is a shared control
 // (Tabs, Segmented, bindChoice). Without JS the first state of each component shows with its tokens.
 // The demo colours are the client's system, so they are set as CSS variables on the demo, not as site tokens.
 import Tabs from '../Tabs.astro';
 import Segmented from '../Segmented.astro';
-import { sets, variants, buttonStates, sizes, inputStates, buttonLook, inputLook, well, type Look } from '../../data/well-ds';
+import { variants, buttonStates, sizes, inputStates, buttonLook, inputLook, well, type Look } from '../../data/well-ds';
 const stageBg = `background:${well('color/surface/default')}`; // the Well surface: the stage stays light in both themes, like the pictures on this page
 const css = (l: Look) => Object.entries(l.vars).map(([k, v]) => `${k}:${v}`).join(';');
-const b0 = buttonLook(0, 0, 0); const i0 = inputLook(0, 0);
+const b0 = buttonLook(0, 0); const i0 = inputLook(0);
 const [h, px, fs, lh] = sizes.Default;
 const sizeCss = `--h:${h}px;--px:${px}px;--fs:${fs}px;--lh:${lh}px`;
 ---
@@ -18,7 +17,6 @@ const sizeCss = `--h:${h}px;--px:${px}px;--fs:${fs}px;--lh:${lh}px`;
   <div class="panels">
     <div class="panel" id="wpg-panel-0" role="tabpanel" aria-labelledby="wpg-tab-0" data-pg="button">
       <div class="controls">
-        <div class="control"><span class="t-label">Tokens</span><Segmented label="Button tokens" data-pg-ctrl="set" options={[...sets]} /></div>
         <div class="control"><span class="t-label">Variant</span><Segmented label="Button variant" data-pg-ctrl="variant" options={[...variants]} /></div>
         <div class="control"><span class="t-label">State</span><Segmented label="Button state" data-pg-ctrl="state" options={[...buttonStates]} /></div>
         <div class="control"><span class="t-label">Size</span><Segmented label="Button size" data-pg-ctrl="size" selected={1} options={Object.keys(sizes)} /></div>
@@ -32,7 +30,6 @@ const sizeCss = `--h:${h}px;--px:${px}px;--fs:${fs}px;--lh:${lh}px`;
     </div>
     <div class="panel" id="wpg-panel-1" role="tabpanel" aria-labelledby="wpg-tab-1" data-pg="input" hidden>
       <div class="controls">
-        <div class="control"><span class="t-label">Tokens</span><Segmented label="Input tokens" data-pg-ctrl="set" options={[...sets]} /></div>
         <div class="control"><span class="t-label">State</span><Segmented label="Input state" data-pg-ctrl="state" options={[...inputStates]} /></div>
       </div>
       <div class="stage" style={stageBg}>
@@ -56,7 +53,7 @@ const sizeCss = `--h:${h}px;--px:${px}px;--fs:${fs}px;--lh:${lh}px`;
   .control { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; max-width: 100%; }
   .control :global(.ui-seg) { flex-wrap: wrap; }
   .stage { display: grid; place-items: center; min-height: 240px; padding: var(--space-40) var(--space-24); border: 1px solid var(--color-border-strong); }
-  .wb { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0 var(--px); border-radius: 8px; border: 1px solid var(--bd); background: var(--bg); color: var(--fg); font: 500 var(--fs) / var(--lh) var(--font-sans); text-decoration: var(--td); text-underline-offset: 4px; box-shadow: var(--ring); opacity: var(--op); cursor: default; }
+  .wb { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0 var(--px); border-radius: 8px; border: 1px solid var(--bd); background: var(--bg); color: var(--fg); font: 500 var(--fs) / var(--lh) var(--font-sans); box-shadow: var(--ring); cursor: default; }
   .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
   @media (prefers-reduced-motion: no-preference) { .spin { animation: wpg-spin 0.9s linear infinite; } }
   @keyframes wpg-spin { to { transform: rotate(360deg); } }
@@ -84,10 +81,10 @@ const sizeCss = `--h:${h}px;--px:${px}px;--fs:${fs}px;--lh:${lh}px`;
     pg.querySelectorAll<HTMLElement>('[data-pg]').forEach((panel) => {
       const demo = panel.querySelector<HTMLElement>('[data-pg-demo]')!;
       const list = panel.querySelector<HTMLElement>('[data-pg-lines]')!;
-      const pick: Record<string, number> = { set: 0, variant: 0, state: 0, size: 1 };
+      const pick: Record<string, number> = { variant: 0, state: 0, size: 1 };
       const draw = () => {
         const isButton = panel.dataset.pg === 'button';
-        const look: Look = isButton ? buttonLook(pick.set, pick.variant, pick.state) : inputLook(pick.set, pick.state);
+        const look: Look = isButton ? buttonLook(pick.variant, pick.state) : inputLook(pick.state);
         Object.entries(look.vars).forEach(([k, v]) => demo.style.setProperty(k, v));
         if (isButton) {
           const [h, px, fs, lh] = Object.values(sizes)[pick.size];

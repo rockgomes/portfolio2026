@@ -65,8 +65,7 @@ export const contrastRows: ContrastRow[] = [
   { pair: 'Input border', kind: 'line', well: [well('color/border/input'), '#ffffff'], kit: [kit['base/input'], '#ffffff'], needs: 3, later: true },
 ];
 
-// ---- Playground: the Button and the Input, with Well tokens or with the kit's tokens ----
-export const sets = ['Well', 'shadcn'] as const;
+// ---- Playground: the Button and the Input, drawn with Well's tokens ----
 export const variants = ['Primary', 'Secondary', 'Destructive', 'Outline', 'Ghost', 'Link'] as const;
 export const buttonStates = ['Default', 'Hover', 'Focus', 'Loading', 'Disabled'] as const;
 /** Button sizes, from the Figma component: height, side padding, font size and line height. */
@@ -76,69 +75,49 @@ export const inputStates = ['Default', 'Focus', 'Filled', 'Error', 'Disabled'] a
 /** One line of the token list under the playground. */
 export type TokenLine = { token: string; what: string; value: string; color?: string };
 export type Look = { vars: Record<string, string>; lines: TokenLine[]; off: boolean };
-const RING = 'rgba(163, 163, 163, 0.5)'; // base/ring at 50%, the kit's focus ring. The Well Button still uses it.
-const line = (token: string, what: string, hex: string, from?: string): TokenLine => ({ token, what, value: from ? `${hex} · ${from}` : hex, color: hex });
+// The Button's focus ring in the Figma file: the grey ring of the starter kit (base/ring) at 50%. It has no Well token yet.
+const BUTTON_RING = ['#a3a3a3', 'rgba(163, 163, 163, 0.5)'];
+const tokenLine = (token: string, what: string): TokenLine => ({ token, what, value: `${well(token)} · ${semantic[token]}`, color: well(token) });
 
-export function buttonLook(set: number, variant: number, state: number): Look {
+export function buttonLook(variant: number, state: number): Look {
   const st = buttonStates[state];
   const off = st === 'Loading' || st === 'Disabled';
-  const vars: Record<string, string> = { '--bg': 'transparent', '--bd': 'transparent', '--ring': 'none', '--op': '1', '--td': 'none' };
+  const vars: Record<string, string> = { '--bg': 'transparent', '--bd': 'transparent', '--ring': 'none' };
   const lines: TokenLine[] = [];
-  if (set === 0) {
-    const v = variants[variant].toLowerCase();
-    const name = (part: string) => `color/button/${v}/${part}`;
-    const has = (part: string) => name(part) in semantic;
-    const use = (cssVar: string, part: string, what: string) => { vars[cssVar] = well(name(part)); lines.push(line(name(part), what, well(name(part)), semantic[name(part)])); };
-    const bg = off && has('bg-disabled') ? 'bg-disabled' : st === 'Hover' && has('bg-hover') ? 'bg-hover' : has('bg') ? 'bg' : '';
-    if (bg) use('--bg', bg, 'background');
-    use('--fg', off ? 'fg-disabled' : st === 'Hover' && has('fg-hover') ? 'fg-hover' : 'fg', 'label');
-    if (has('border')) use('--bd', st === 'Hover' ? 'border-hover' : 'border', 'border');
-  } else {
-    const k = (cssVar: string, token: string, what: string, alpha = 1) => {
-      const hex = kit[token];
-      vars[cssVar] = alpha < 1 ? `color-mix(in srgb, ${hex} ${alpha * 100}%, transparent)` : hex;
-      lines.push({ token, what, value: alpha < 1 ? `${hex} at ${alpha * 100}%` : hex, color: hex });
-    };
-    const hover = st === 'Hover';
-    if (variant === 0) { k('--bg', 'base/primary', 'background', hover ? 0.9 : 1); k('--fg', 'base/primary-foreground', 'label'); }
-    if (variant === 1) { k('--bg', 'base/secondary', 'background', hover ? 0.8 : 1); k('--fg', 'base/secondary-foreground', 'label'); }
-    if (variant === 2) { k('--bg', 'base/destructive', 'background', hover ? 0.9 : 1); k('--fg', 'base/destructive-foreground', 'label'); }
-    if (variant === 3) { k('--bg', hover ? 'base/accent' : 'base/background', 'background'); k('--fg', 'base/foreground', 'label'); k('--bd', 'base/input', 'border'); }
-    if (variant === 4) { if (hover) k('--bg', 'base/accent', 'background'); k('--fg', 'base/foreground', 'label'); }
-    if (variant === 5) { k('--fg', 'base/primary', 'label'); if (hover) vars['--td'] = 'underline'; }
-    if (off) { vars['--op'] = '0.5'; lines.push({ token: 'opacity', what: 'the whole button', value: '50%' }); }
-  }
-  if (st === 'Focus') { vars['--ring'] = `0 0 0 3px ${RING}`; lines.push({ token: 'base/ring', what: 'focus ring, a kit token', value: `${kit['base/ring']} at 50%`, color: kit['base/ring'] }); }
+  const name = (part: string) => `color/button/${variants[variant].toLowerCase()}/${part}`;
+  const has = (part: string) => name(part) in semantic;
+  const use = (cssVar: string, part: string, what: string) => { vars[cssVar] = well(name(part)); lines.push(tokenLine(name(part), what)); };
+  const bg = off && has('bg-disabled') ? 'bg-disabled' : st === 'Hover' && has('bg-hover') ? 'bg-hover' : has('bg') ? 'bg' : '';
+  if (bg) use('--bg', bg, 'background');
+  use('--fg', off ? 'fg-disabled' : st === 'Hover' && has('fg-hover') ? 'fg-hover' : 'fg', 'label');
+  if (has('border')) use('--bd', st === 'Hover' ? 'border-hover' : 'border', 'border');
+  if (st === 'Focus') { vars['--ring'] = `0 0 0 3px ${BUTTON_RING[1]}`; lines.push({ token: 'base/ring', what: 'focus ring', value: `${BUTTON_RING[0]} at 50%`, color: BUTTON_RING[0] }); }
   return { vars, lines, off };
 }
 
-export function inputLook(set: number, state: number): Look {
+export function inputLook(state: number): Look {
   const st = inputStates[state];
   const vars: Record<string, string> = { '--ring': 'none', '--op': st === 'Disabled' ? '0.5' : '1' };
   const lines: TokenLine[] = [];
-  const pick = (cssVar: string, wellToken: string, kitToken: string, what: string) => {
-    const [token, hex] = set === 0 ? [wellToken, well(wellToken)] : [kitToken, kit[kitToken]];
-    vars[cssVar] = hex;
-    lines.push(line(token, what, hex, set === 0 ? semantic[wellToken] : undefined));
-  };
-  pick('--label', 'color/text/primary', 'base/foreground', 'label');
-  pick('--bg', 'color/surface/default', 'base/background', 'field background');
-  if (st === 'Error') pick('--bd', 'color/feedback/error', 'base/destructive', 'border and message');
-  else if (st === 'Focus') pick('--bd', 'color/border/focus', 'base/ring', 'border and focus ring');
-  else pick('--bd', 'color/border/input', 'base/input', 'border');
-  if (st === 'Filled') pick('--text', 'color/text/primary', 'base/foreground', 'typed text');
-  else pick('--text', 'color/text/secondary', 'base/muted-foreground', 'placeholder');
-  vars['--help'] = st === 'Error' ? vars['--bd'] : set === 0 ? well('color/text/secondary') : kit['base/muted-foreground'];
-  if (st === 'Focus') vars['--ring'] = `0 0 0 3px color-mix(in srgb, ${vars['--bd']} ${set === 0 ? 25 : 50}%, transparent)`;
+  const pick = (cssVar: string, token: string, what: string) => { vars[cssVar] = well(token); lines.push(tokenLine(token, what)); };
+  pick('--label', 'color/text/primary', 'label');
+  pick('--bg', 'color/surface/default', 'field background');
+  if (st === 'Error') pick('--bd', 'color/feedback/error', 'border and message');
+  else if (st === 'Focus') pick('--bd', 'color/border/focus', 'border and focus ring');
+  else pick('--bd', 'color/border/input', 'border');
+  if (st === 'Filled') pick('--text', 'color/text/primary', 'typed text');
+  else pick('--text', 'color/text/secondary', 'placeholder');
+  vars['--help'] = st === 'Error' ? vars['--bd'] : well('color/text/secondary');
+  if (st === 'Focus') vars['--ring'] = `0 0 0 3px color-mix(in srgb, ${vars['--bd']} 25%, transparent)`;
   if (st === 'Disabled') lines.push({ token: 'opacity', what: 'the whole field', value: '50%' });
   return { vars, lines, off: st === 'Disabled' };
 }
 
 // ---- Pins (InspectPins): x, y, w, h are pixels on each picture ----
-/** The large primary Button at 4x (444 x 176 picture; the button itself is 428 x 160 with an 8px margin). */
+/** The large primary Button on a 160 x 80 canvas (the vector picture; the button is 107 x 40, shown at 4x). */
 export const buttonPins: Pin[] = [
-  { name: 'Button', kind: 'Container: background, corner radius and padding', x: 8, y: 8, w: 428, h: 160, props: [['c', 'color/button/primary/bg', 'background'], ['s', 'radius', 'corner radius'], ['s', 'padding-y', 'padding top and bottom'], ['s', 'padding-x', 'padding left and right, large size']] },
-  { name: 'Label', kind: 'Label: colour and text style', x: 132, y: 56, w: 180, h: 64, props: [['c', 'color/button/primary/fg', 'label'], ['t', 'Button label', 'Gilroy Alt Medium, 14 on 20']] },
+  { name: 'Button', kind: 'Container: background, corner radius and padding', x: 26.5, y: 20, w: 107, h: 40, props: [['c', 'color/button/primary/bg', 'background'], ['s', 'radius', 'corner radius'], ['s', 'padding-y', 'padding top and bottom'], ['s', 'padding-x', 'padding left and right, large size']] },
+  { name: 'Label', kind: 'Label: colour and text style', x: 58.5, y: 33.5, w: 43, h: 13, props: [['c', 'color/button/primary/fg', 'label'], ['t', 'Button label', 'Gilroy Alt Medium, 14 on 20']] },
 ];
 export const buttonPinTokens: Record<string, [string, string]> = Object.fromEntries(['color/button/primary/bg', 'color/button/primary/fg'].map((t) => [t, [well(t), well(t)]]));
 export const buttonPinSpaces: Record<string, string> = { radius: '8', 'padding-y': '8', 'padding-x': '32' };
