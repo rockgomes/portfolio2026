@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 // The Well design system case study (Figma sketch 719:1628). The page shows the system itself: the colour wall, the
-// Button taken apart, the contrast table, the homepage properties panel with the Well Button and Input, and real screens with pins.
+// Button taken apart, the contrast table, the homepage properties panel with the Well Button and Input.
 const PAGE = '/project/well---design-system';
 
 test('summary and sections', async ({ page }) => {
@@ -9,7 +9,7 @@ test('summary and sections', async ({ page }) => {
   const s = page.locator('[data-case-summary]');
   await expect(s.locator('h1')).toHaveText('Well design system');
   await expect(s.locator('.sub')).toHaveText('Well · 2026 · design system');
-  await expect(page.locator('main h2:not(.label)')).toHaveText(["The colours that are Well's", 'The Button, taken apart', 'Accessibility', 'Try the parts', 'In the product']);
+  await expect(page.locator('main h2:not(.label)')).toHaveText(["The colours that are Well's", 'The Button, taken apart', 'Accessibility', 'Try the parts']);
 });
 
 test('the colour wall shows 70 swatches in 7 families', async ({ page }) => {
@@ -56,19 +56,16 @@ test('the Input card: its error state uses the error token', async ({ page }) =>
 
 test('pictures are sharp: 2x files, shown at their real size', async ({ page }) => {
   await page.goto(PAGE);
-  const screen = page.locator('#product [data-inspect] img').first();
-  await screen.scrollIntoViewIfNeeded();
-  await expect.poll(() => screen.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(2560);
-  expect(await screen.evaluate((img: HTMLImageElement) => img.width)).toBeLessThanOrEqual(1280);
+  const set = page.locator('[data-set-wall] img').first();
+  await set.scrollIntoViewIfNeeded();
+  await expect.poll(() => set.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1618);
+  // The file has at least about 2 pixels for each pixel on screen.
+  expect(await set.evaluate((img: HTMLImageElement) => img.naturalWidth / img.width)).toBeGreaterThanOrEqual(1.9);
 });
 
-test('pins: the Button has 2 parts, the screens pin only decisions (3 and 1)', async ({ page }) => {
+test('pins: the Button has 2 parts', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#button [data-inspect] [data-layer]')).toHaveCount(2);
-  const screens = page.locator('#product [data-inspect]');
-  await expect(screens).toHaveCount(2);
-  await expect(screens.nth(0).locator('[data-layer]')).toHaveCount(3);
-  await expect(screens.nth(1).locator('[data-layer]')).toHaveCount(1);
 });
 
 test('hidden from the homepage until its card is ready', async ({ page }) => {

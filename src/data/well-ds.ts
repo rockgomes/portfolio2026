@@ -119,14 +119,3 @@ export const buttonPins: Pin[] = [
 ];
 export const buttonPinTokens: Record<string, [string, string]> = Object.fromEntries(['color/button/primary/bg', 'color/button/primary/fg'].map((t) => [t, [well(t), well(t)]]));
 export const buttonPinSpaces: Record<string, string> = { radius: '8', 'padding-y': '8', 'padding-x': '32' };
-
-/** The patients tab of a care home (1280 x 900). Each pin says a decision, not the name of the part (Rock, 2026-12-06). */
-export const patientsPins: Pin[] = [
-  { name: 'Navigation', kind: 'Navigation: starts collapsed, with an expanded version for when it is needed', x: 6, y: 76, w: 44, h: 288 },
-  { name: 'Header', kind: 'Care home header: not in the kit. Beds and occupancy at the top, so the manager sees how full the home is', x: 80, y: 81, w: 1176, h: 127 },
-  { name: 'Segmented', kind: 'Segmented control: plain at rest, Well colour only on the selected option', x: 80, y: 233, w: 299, h: 35 },
-];
-/** One order, opened from the cycle view (1280 x 897). */
-export const orderPins: Pin[] = [
-  { name: 'Badge', kind: 'Badge: many states with generic meanings, so it uses a wide range of colours. Bright colours are fills and dots, the text on them stays dark to pass contrast', x: 202, y: 66, w: 132, h: 20 },
-];

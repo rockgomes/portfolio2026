@@ -31,7 +31,6 @@ copyToCheck: true
 ---
 import CaseSection from '../../components/case/CaseSection.astro';
 import CaseBlock from '../../components/case/CaseBlock.astro';
-import CaseText from '../../components/case/CaseText.astro';
 import ColourWall from '../../components/case/ColourWall.astro';
 import ContrastTable from '../../components/case/ContrastTable.astro';
 import InspectPins from '../../components/case/InspectPins.astro';
@@ -40,7 +39,7 @@ import SetWall from '../../components/case/SetWall.astro';
 import TokenChain from '../../components/case/TokenChain.astro';
 import WellPlayground from '../../components/case/WellPlayground.astro';
 import Stats from '../../components/Stats.astro';
-import { families, contrastRows, well, buttonPins, buttonPinTokens, buttonPinSpaces, patientsPins, orderPins } from '../../data/well-ds';
+import { families, contrastRows, well, buttonPins, buttonPinTokens, buttonPinSpaces } from '../../data/well-ds';
 import cycleNav from '../../assets/projects/well---design-system/cycle-navigation.png';
 
 <CaseSection title="The colours that are Well's" subtitle="72 raw colours, 47 named tokens" id="colours" gap={64}>
@@ -85,14 +84,4 @@ import cycleNav from '../../assets/projects/well---design-system/cycle-navigatio
 
 <CaseSection title="Try the parts" subtitle="the Button and the Input, in Well colours" id="try" gap={48}>
   <WellPlayground />
-</CaseSection>
-
-<CaseSection title="In the product" subtitle="the parts in real screens" id="product" gap={64}>
-  <CaseText>
-    These screens are built from the system parts. The pins mark the parts where I made a decision for this product. Click a pin to see the decision.
-  </CaseText>
-  <InspectPins pins={patientsPins} width={1280} height={900}
-    light={{ src: '/embeds/well-design-system/well-ds-screen-patients.png', alt: 'The patients tab of a care home: the back-office navigation, the care home header with beds and occupancy, tabs, a search field and a table of patients with NHS numbers' }} />
-  <InspectPins pins={orderPins} width={1280} height={897}
-    light={{ src: '/embeds/well-design-system/well-ds-screen-order.png', alt: 'One order in a dialog: a status badge, the patient, a table of events, the prescribed item with a warning note, and two buttons' }} />
 </CaseSection>
