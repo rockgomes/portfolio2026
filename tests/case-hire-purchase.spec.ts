@@ -22,7 +22,8 @@ test('summary is in the first screen on desktop', async ({ page, viewport }) => 
 test('one button opens the live mockup', async ({ page }) => {
   await page.goto(PAGE);
   const a = page.locator('[data-case-links] a');
-  await expect(a).toHaveText(['Open the live mockup']);
+  await expect(a).toHaveText(['Open the live mockup', "Hire Purchase on Inbank's site"]);
+  await expect(a.nth(1)).toHaveAttribute('href', 'https://inbank.ee/en/for-merchants/pay-later');
   await expect(a.first()).toHaveAttribute('href', 'https://inbank-loan-app.vercel.app/');
   await expect(a.first()).toHaveClass(/btn-primary/);
 });

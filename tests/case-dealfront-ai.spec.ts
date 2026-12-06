@@ -26,7 +26,8 @@ test('summary is in the first screen on desktop', async ({ page, viewport }) => 
 test('one button opens the live demo', async ({ page }) => {
   await page.goto(PAGE);
   const a = page.locator('[data-case-links] a');
-  await expect(a).toHaveText(['Open the live demo']);
+  await expect(a).toHaveText(['Open the live demo', 'Dealfront AI in the help center']);
+  await expect(a.nth(1)).toHaveAttribute('href', 'https://help.dealfront.com/en/articles/11330603-dealfront-ai-a-guide-to-features-prompts-and-high-quality-pipeline');
   await expect(a.nth(0)).toHaveAttribute('href', LIVE);
   await expect(a.nth(0)).toHaveClass(/btn-primary/);
 });

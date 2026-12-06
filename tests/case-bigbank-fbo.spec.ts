@@ -90,9 +90,9 @@ test('result: outcome and what I learned', async ({ page }) => {
   await expect(page.locator('#result [data-two-col] .k')).toHaveText(['outcome', 'what I learned']);
 });
 
-test('next case study is the Fieldset experiment', async ({ page }) => {
+test('next case study is Flex Academy', async ({ page }) => {
   await page.goto(PAGE);
-  await expect(page.locator('[data-next-case] .title a')).toHaveAttribute('href', '/experiments/fieldset');
+  await expect(page.locator('[data-next-case] .title a')).toHaveAttribute('href', '/project/flex-academy');
 });
 
 test('no Figma layer on the page', async ({ page }) => {
