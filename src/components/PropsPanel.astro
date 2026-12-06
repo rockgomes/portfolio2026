@@ -1,0 +1,47 @@
+---
+// A selected instance and its properties panel, as in Figma (Figma: "Properties for small changes", 48:1827 in
+// Section / Design systems). Used by the homepage design systems section and the Well design system case study.
+// The instance goes in the default slot. This component only draws the panel: each page's own script changes the
+// values, through the [data-prop] buttons, inputs and switches.
+import Glyph from './Glyph.astro';
+type PropRow = { kind: 'variant' | 'swap' | 'text' | 'bool'; name: string; key: string; value: string | boolean; id?: string; maxlength?: number };
+interface Props { name: string; label: string; rows: PropRow[]; draggable?: boolean }
+const { name, label, rows, draggable = false } = Astro.props;
+---
+<div class="ip">
+  <div class="inst" data-draggable={draggable ? '' : undefined}>
+    <p class="fig t-mono-label"><Glyph kind="variant" /> {name}</p>
+    <slot />
+  </div>
+  <div class="props t-mono-label" role="group" aria-label={label}>
+    <p class="ph"><Glyph kind="variant" /> {name}</p>
+    {rows.map((r) => (
+      r.kind === 'variant' ? <p class="pr"><span class="k"><i class="mut"><Glyph kind="prop" /></i>{r.name}</span><button type="button" class="v" data-prop={r.key} aria-label={`${r.name}: ${r.value}. Change`}>{r.value} ▾</button></p>
+      : r.kind === 'text' ? <p class="pr"><label class="k" for={r.id}><i class="pur">T</i>{r.name}</label><input id={r.id} class="v vin" data-prop={r.key} value={String(r.value)} maxlength={r.maxlength ?? 18} autocomplete="off" spellcheck="false" /></p>
+      : r.kind === 'bool' ? <p class="pr"><span class="k"><i class="pur"><Glyph kind="bool" /></i>{r.name}</span><button type="button" class="tg" role="switch" aria-checked={r.value ? 'true' : 'false'} aria-label={r.name} data-prop={r.key}></button></p>
+      : <p class="pr"><span class="k"><i class="pur"><Glyph kind="variant" /></i>{r.name}</span><button type="button" class="v" data-prop={r.key} aria-label={`${r.name}: ${r.value}. Change`}><Glyph kind="variant" /> <span data-icon-name>{r.value}</span> ▾</button></p>
+    ))}
+  </div>
+</div>
+<style>
+  .ip { display: flex; gap: var(--space-24); align-items: center; }
+  .inst { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .fig { margin: 0; display: flex; gap: 5px; align-items: center; color: var(--color-figma-component); white-space: nowrap; }
+  .props { width: 230px; display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; background: var(--color-surface-raised); border: 1px solid var(--color-border-strong); border-radius: 4px; }
+  .props p { margin: 0; }
+  .ph { color: var(--color-figma-component); }
+  .pr { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); white-space: nowrap; }
+  .k { display: flex; gap: 6px; color: var(--color-text-secondary); }
+  .k i { font-style: normal; display: inline-flex; align-items: center; } .mut { color: var(--color-text-muted); } .pur { color: var(--color-figma-component); }
+  .v { color: var(--color-text-primary); }
+  button.v, .vin { margin: -2px -4px; padding: 2px 4px; border: 0; border-radius: 3px; background: transparent; font: inherit; letter-spacing: inherit; cursor: pointer; }
+  button.v:hover, .vin:hover, .vin:focus { background: var(--color-surface-stage); }
+  .vin { width: 16ch; text-align: right; cursor: text; outline: 0; }
+  .vin:focus-visible { outline: 2px solid var(--color-annotation-measure); outline-offset: 1px; }
+  .tg { position: relative; width: 24px; height: 14px; flex: none; padding: 0; border: 0; border-radius: 7px; background: var(--color-figma-component); cursor: pointer; transition: background 0.2s; }
+  .tg::after { content: ''; position: absolute; top: 2px; left: 12px; width: 10px; height: 10px; border-radius: 5px; background: var(--color-surface-page); transition: left 0.2s cubic-bezier(.2,.8,.2,1); }
+  .tg[aria-checked='false'] { background: var(--color-border-strong); }
+  .tg[aria-checked='false']::after { left: 2px; }
+  @media (prefers-reduced-motion: reduce) { .tg, .tg::after { transition: none; } }
+  @media (max-width: 560px) { .ip { flex-direction: column; align-items: flex-start; } }
+</style>

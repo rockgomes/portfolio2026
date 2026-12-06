@@ -1,30 +1,27 @@
 ---
-// A contrast table for a design system case study (sketch 719:1628): each pair of colours in the client's system and
-// in the kit it started from, with the WCAG ratio worked out here from the values (src/data/well-ds.ts), never typed
-// by hand. On narrow screens the table scrolls inside its own box.
+// A contrast table for a design system case study (sketch 719:1628): each pair of colours in the client's system, with
+// the WCAG ratio worked out here from the values (src/data/well-ds.ts), never typed by hand. On narrow screens the table scrolls inside its own box.
 import { contrast, type ContrastRow } from '../../data/well-ds';
 interface Props { rows: ContrastRow[]; caption: string; laterNote: string }
 const { rows, caption, laterNote } = Astro.props;
-const cell = (pair: [string, string] | undefined, needs: number) => {
-  if (!pair) return { text: '-', label: 'Not in the kit' };
+const cell = (pair: [string, string], needs: number) => {
   const r = contrast(pair[0], pair[1]);
   const shown = (Math.floor(r * 10) / 10).toFixed(1); // rounded down, so a number never looks better than it is
-  return { text: `${shown} ${r >= needs ? 'passes' : 'fails'}`, label: undefined };
+  return `${shown} ${r >= needs ? 'passes' : 'fails'}`;
 };
 ---
 <figure class="contrast" data-contrast-table>
   <div class="scroll" role="region" aria-label="Contrast table" tabindex="0">
     <table>
-      <thead><tr><th scope="col" class="t-label">Sample</th><th scope="col" class="t-label">Pair</th><th scope="col" class="t-label">Kit</th><th scope="col" class="t-label">Well</th><th scope="col" class="t-label">Needs</th></tr></thead>
+      <thead><tr><th scope="col" class="t-label">Sample</th><th scope="col" class="t-label">Pair</th><th scope="col" class="t-label">Contrast</th><th scope="col" class="t-label">Needs</th></tr></thead>
       <tbody>
         {rows.map((r) => {
-          const k = cell(r.kit, r.needs); const w = cell(r.well, r.needs);
+          const w = cell(r.well, r.needs);
           return (
             <tr>
               <td><span class:list={['sample', r.kind]} style={r.kind === 'text' ? `background:${r.well[1]};color:${r.well[0]}` : `background:${r.well[1]};border-color:${r.well[0]}`} aria-hidden="true">{r.kind === 'text' ? 'Aa' : ''}</span></td>
               <th scope="row">{r.pair}{r.later && <span class="later"> *</span>}</th>
-              <td data-kit aria-label={k.label}>{k.text}</td>
-              <td data-well>{w.text}</td>
+              <td data-well>{w}</td>
               <td>{r.needs.toFixed(1)}</td>
             </tr>
           );
@@ -37,7 +34,7 @@ const cell = (pair: [string, string] | undefined, needs: number) => {
 <style>
   .contrast { margin: 0; display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
   .scroll { overflow-x: auto; }
-  table { width: 100%; min-width: 560px; border-collapse: collapse; font: var(--type-body-default); color: var(--color-text-primary); }
+  table { width: 100%; min-width: 480px; border-collapse: collapse; font: var(--type-body-default); color: var(--color-text-primary); }
   th, td { padding: var(--space-12) var(--space-16) var(--space-12) 0; text-align: left; border-bottom: 1px solid var(--color-border-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
   tbody th { font-weight: inherit; white-space: normal; }
   .sample { display: grid; place-items: center; width: 64px; height: 32px; border-radius: 6px; border: 1px solid var(--color-border-subtle); font: var(--type-body-small); }

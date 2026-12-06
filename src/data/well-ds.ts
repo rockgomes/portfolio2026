@@ -36,13 +36,6 @@ export const semantic: Record<string, string> = {
 /** The hex value of a Well token (a named token or a raw colour). */
 export const well = (token: string) => hexOf[semantic[token] ?? token];
 
-/** The kit's own tokens (Figma collection "3. Mode", Light), as the file holds them. */
-export const kit: Record<string, string> = {
-  'base/primary': '#171717', 'base/primary-foreground': '#fafafa', 'base/secondary': '#f5f5f5', 'base/secondary-foreground': '#171717',
-  'base/destructive': '#dc2626', 'base/destructive-foreground': '#fef2f2', 'base/background': '#ffffff', 'base/foreground': '#0a0a0a',
-  'base/accent': '#f5f5f5', 'base/input': '#e5e5e5', 'base/ring': '#a3a3a3', 'base/muted-foreground': '#737373',
-};
-
 /** WCAG contrast ratio of two hex colours. */
 export function contrast(a: string, b: string) {
   const lum = (hex: string) => {
@@ -53,16 +46,19 @@ export function contrast(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** One row of the contrast table: the pair in Well, the same pair in the kit (if the kit has it), and what WCAG asks. */
-export type ContrastRow = { pair: string; kind: 'text' | 'line'; well: [fg: string, bg: string]; kit?: [fg: string, bg: string]; needs: number; later?: boolean };
+/** One row of the contrast table: a pair of Well colours and what WCAG AA asks for it. */
+export type ContrastRow = { pair: string; kind: 'text' | 'line'; well: [fg: string, bg: string]; needs: number; later?: boolean };
 export const contrastRows: ContrastRow[] = [
-  { pair: 'Primary button text', kind: 'text', well: [well('color/button/primary/fg'), well('color/button/primary/bg')], kit: [kit['base/primary-foreground'], kit['base/primary']], needs: 4.5 },
-  { pair: 'Red button text', kind: 'text', well: [well('color/button/destructive/fg'), well('color/button/destructive/bg')], kit: [kit['base/destructive-foreground'], kit['base/destructive']], needs: 4.5 },
-  { pair: 'Supporting text on white', kind: 'text', well: [well('color/text/secondary'), '#ffffff'], kit: [kit['base/muted-foreground'], '#ffffff'], needs: 4.5 },
-  { pair: 'Error text on white', kind: 'text', well: [well('color/feedback/error'), '#ffffff'], kit: [kit['base/destructive'], '#ffffff'], needs: 4.5 },
+  { pair: 'Primary button text', kind: 'text', well: [well('color/button/primary/fg'), well('color/button/primary/bg')], needs: 4.5 },
+  { pair: 'Secondary button text', kind: 'text', well: [well('color/button/secondary/fg'), well('color/button/secondary/bg')], needs: 4.5 },
+  { pair: 'Red button text', kind: 'text', well: [well('color/button/destructive/fg'), well('color/button/destructive/bg')], needs: 4.5 },
+  { pair: 'Outline and ghost button text', kind: 'text', well: [well('color/button/outline/fg'), '#ffffff'], needs: 4.5 },
+  { pair: 'Body text on white', kind: 'text', well: [well('color/text/primary'), '#ffffff'], needs: 4.5 },
+  { pair: 'Supporting text on white', kind: 'text', well: [well('color/text/secondary'), '#ffffff'], needs: 4.5 },
+  { pair: 'Error text on white', kind: 'text', well: [well('color/feedback/error'), '#ffffff'], needs: 4.5 },
   { pair: 'Warning badge: dark text on a pale fill', kind: 'text', well: [well('amber/800'), well('amber/100')], needs: 4.5 },
-  { pair: 'Input focus ring', kind: 'line', well: [well('color/border/focus'), '#ffffff'], kit: [kit['base/ring'], '#ffffff'], needs: 3, later: true },
-  { pair: 'Input border', kind: 'line', well: [well('color/border/input'), '#ffffff'], kit: [kit['base/input'], '#ffffff'], needs: 3, later: true },
+  { pair: 'Input focus ring', kind: 'line', well: [well('color/border/focus'), '#ffffff'], needs: 3, later: true },
+  { pair: 'Input border', kind: 'line', well: [well('color/border/input'), '#ffffff'], needs: 3, later: true },
 ];
 
 // ---- Playground: the Button and the Input, drawn with Well's tokens ----
@@ -70,12 +66,14 @@ export const variants = ['Primary', 'Secondary', 'Destructive', 'Outline', 'Ghos
 export const buttonStates = ['Default', 'Hover', 'Focus', 'Loading', 'Disabled'] as const;
 /** Button sizes, from the Figma component: height, side padding, font size and line height. */
 export const sizes = { Small: [32, 12, 12, 16], Default: [36, 16, 14, 20], Large: [40, 32, 14, 20] } as const;
+/** Icons for the Button's Left Icon property (Lucide, as in the Figma file). */
+export const icons = ['plus', 'arrow-right', 'check'] as const;
 export const inputStates = ['Default', 'Focus', 'Filled', 'Error', 'Disabled'] as const;
 
 /** One line of the token list under the playground. */
 export type TokenLine = { token: string; what: string; value: string; color?: string };
 export type Look = { vars: Record<string, string>; lines: TokenLine[]; off: boolean };
-// The Button's focus ring in the Figma file: the grey ring of the starter kit (base/ring) at 50%. It has no Well token yet.
+// The Button's focus ring in the Figma file: a grey ring at 50%. It has no Well token yet.
 const BUTTON_RING = ['#a3a3a3', 'rgba(163, 163, 163, 0.5)'];
 const tokenLine = (token: string, what: string): TokenLine => ({ token, what, value: `${well(token)} · ${semantic[token]}`, color: well(token) });
 
@@ -91,7 +89,7 @@ export function buttonLook(variant: number, state: number): Look {
   if (bg) use('--bg', bg, 'background');
   use('--fg', off ? 'fg-disabled' : st === 'Hover' && has('fg-hover') ? 'fg-hover' : 'fg', 'label');
   if (has('border')) use('--bd', st === 'Hover' ? 'border-hover' : 'border', 'border');
-  if (st === 'Focus') { vars['--ring'] = `0 0 0 3px ${BUTTON_RING[1]}`; lines.push({ token: 'base/ring', what: 'focus ring', value: `${BUTTON_RING[0]} at 50%`, color: BUTTON_RING[0] }); }
+  if (st === 'Focus') { vars['--ring'] = `0 0 0 3px ${BUTTON_RING[1]}`; lines.push({ token: 'focus ring', what: 'no Well token yet', value: `${BUTTON_RING[0]} at 50%`, color: BUTTON_RING[0] }); }
   return { vars, lines, off };
 }
 

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 // The Well design system case study (Figma sketch 719:1628). The page shows the system itself: the colour wall, the
-// Button taken apart, the contrast table, a playground for the Button and the Input, and real screens with pins.
+// Button taken apart, the contrast table, the homepage properties panel with the Well Button and Input, and real screens with pins.
 const PAGE = '/project/well---design-system';
 
 test('summary and sections', async ({ page }) => {
@@ -20,27 +20,32 @@ test('the colour wall shows 70 swatches in 7 families', async ({ page }) => {
   await expect(wall.locator('li').nth(5)).toContainText('#014c6b');
 });
 
-test('the contrast table works the numbers out: the kit red fails, the Well red passes', async ({ page }) => {
+test('the contrast table works the numbers out, and every Well pair passes', async ({ page }) => {
   await page.goto(PAGE);
   const row = page.locator('[data-contrast-table] tbody tr', { hasText: 'Red button text' });
-  await expect(row.locator('[data-kit]')).toHaveText('4.4 fails');
   await expect(row.locator('[data-well]')).toHaveText('5.3 passes');
-  await expect(page.locator('[data-contrast-table] tbody tr')).toHaveCount(7);
+  await expect(page.locator('[data-contrast-table] tbody tr')).toHaveCount(10);
   await expect(page.locator('[data-contrast-table] [data-well]', { hasText: 'fails' })).toHaveCount(0);
 });
 
-test('the playground draws the Button with the tokens of the picked state', async ({ page }) => {
+test('the playground is the homepage properties panel, with the Well Button', async ({ page }) => {
   await page.goto(PAGE);
   const panel = page.locator('[data-pg="button"]');
   const button = panel.locator('[data-pg-demo]');
+  await expect(panel.locator('.props')).toHaveCount(1);
   await expect(button).toHaveCSS('background-color', 'rgb(1, 76, 107)');
   await expect(panel.locator('[data-pg-lines] li').first()).toContainText('color/button/primary/bg');
-  await panel.getByRole('radio', { name: 'Hover' }).click();
+  await panel.locator('[data-prop="state"]').click();
+  await expect(panel.locator('[data-prop="state"]')).toHaveText('Hover ▾');
   await expect(button).toHaveCSS('background-color', 'rgb(1, 61, 86)');
-  await panel.getByRole('radio', { name: 'Destructive' }).click();
-  await panel.getByRole('radio', { name: 'Disabled' }).click();
-  await expect(button).toBeDisabled();
-  await expect(panel.locator('[data-pg-lines] li').first()).toContainText('color/button/destructive/bg-disabled');
+  await panel.locator('[data-prop="variant"]').click();
+  await panel.locator('[data-prop="variant"]').click();
+  await expect(panel.locator('[data-prop="variant"]')).toHaveText('Destructive ▾');
+  await expect(panel.locator('[data-pg-lines] li').first()).toContainText('color/button/destructive/bg-hover');
+  await panel.locator('[data-prop="label"]').fill('Save');
+  await expect(button).toContainText('Save');
+  await panel.locator('[data-prop="show"]').click();
+  await expect(button.locator('[data-ico]:visible')).toHaveCount(0);
   await expect(page.locator('[data-well-pg]')).not.toContainText('shadcn');
 });
 
@@ -59,8 +64,9 @@ test('the Input tab shows the Input, and its error state uses the error token', 
   await pg.getByRole('tab', { name: 'Input' }).click();
   const panel = pg.locator('[data-pg="input"]');
   await expect(panel).toBeVisible();
-  await panel.getByRole('radio', { name: 'Error' }).click();
-  await expect(panel.locator('input')).toHaveCSS('border-color', 'rgb(216, 6, 6)');
+  for (let i = 0; i < 3; i++) await panel.locator('[data-prop="state"]').click();
+  await expect(panel.locator('[data-prop="state"]')).toHaveText('Error ▾');
+  await expect(panel.locator('[data-field]')).toHaveCSS('border-color', 'rgb(216, 6, 6)');
   await expect(panel.locator('[data-pg-lines]')).toContainText('color/feedback/error');
 });
 
