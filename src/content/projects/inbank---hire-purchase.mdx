@@ -56,6 +56,10 @@ import mapFound from '../../assets/projects/inbank---hire-purchase/screenshot-20
 import mapMine from '../../assets/projects/inbank---hire-purchase/case-journey-map.jpg';
 import flowMain from '../../assets/projects/inbank---hire-purchase/screenshot-2025-12-22-at-22-35-10.png';
 import flowAis from '../../assets/projects/inbank---hire-purchase/screenshot-2025-12-22-at-22-45-12.png';
+import endings from '../../assets/projects/inbank---hire-purchase/case-endings.png';
+import errContact from '../../assets/projects/inbank---hire-purchase/case-error-contact.jpg';
+import errCode from '../../assets/projects/inbank---hire-purchase/case-error-code.png';
+import errConsent from '../../assets/projects/inbank---hire-purchase/case-error-consent.png';
 
 export const img = (src, alt) => ({ kind: 'image', src, alt, width: src.width, height: src.height });
 
@@ -83,6 +87,21 @@ export const img = (src, alt) => ({ kind: 'image', src, alt, width: src.width, h
 
 <CaseSection title="Try the flow" subtitle="the live mockup" id="live" gap={48}>
   <LivePage src="https://inbank-loan-app.vercel.app/" title="Hire Purchase checkout, live mockup" poster="/media/projects/inbank---hire-purchase/live.jpg" caption="The live mockup is a coded prototype of the new checkout, made with Claude. It is scaled to fit." />
+</CaseSection>
+
+<CaseSection title="When things go wrong" subtitle="errors and dead ends" id="errors">
+  <CaseBlock label="endings" title="Every ending has its own screen">
+    A loan application does not always end with a yes. The customer can get a negative decision, cancel, run out of time, or hit a system error. Each of these has its own screen, with a clear title, one line on what to do now, and one button back to the shop.
+    <Proof slot="proof" caption="The five endings on mobile: signed, error, negative decision, cancelled, and timed out." media={img(endings, "Five phone screens in a row: Thank you!, Something went wrong, Unfortunately, we can't back your purchase, Application canceled, and Your session was timed out. All but the first have a Back to merchant button.")} />
+  </CaseBlock>
+  <CaseBlock label="errors" title="Errors stay in the step">
+    When something fails inside a step, the message shows right there, next to what needs fixing. The customer stays in the step and keeps what they already entered.
+    <ProofSwitch slot="proof" kind="tabs" id="errors-switch" label="Error" items={[
+      { label: 'Contact details', caption: 'Saving the contact details failed. The alert sits on top of the card, and the details stay filled in.', media: img(errContact, "The contact details step on desktop: a red alert that says Couldn't save your contact details. Please try again, above the filled-in name, e-mail, phone number and address.") },
+      { label: 'Signing code', caption: 'A wrong signing code. The alert is above the code fields, and Resend is right below them.', media: img(errCode, 'The signing step on a phone: a red alert that says Enter the correct code, above four code fields, a Resend link and the payment plan.') },
+      { label: 'Consent', caption: 'Missing consent. Each unticked box gets its own message, and Continue is greyed out.', media: img(errConsent, 'The contact details step on a phone: two unticked consent boxes, each with a red message that says To continue with the application, agree to the terms and conditions, and a greyed-out Continue button.') },
+    ]} />
+  </CaseBlock>
 </CaseSection>
 
 <CaseSection title="How I got there" subtitle="the process, short" id="process">
