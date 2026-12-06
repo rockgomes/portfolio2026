@@ -22,7 +22,8 @@ test('summary is in the first screen on desktop', async ({ page, viewport }) => 
 test('one button opens the live mockup', async ({ page }) => {
   await page.goto(PAGE);
   const a = page.locator('[data-case-links] a');
-  await expect(a).toHaveText(['Open the live mockup']);
+  await expect(a).toHaveText(['Open the live mockup', "Hire Purchase on Inbank's site"]);
+  await expect(a.nth(1)).toHaveAttribute('href', 'https://inbank.ee/en/for-merchants/pay-later');
   await expect(a.first()).toHaveAttribute('href', 'https://inbank-loan-app.vercel.app/');
   await expect(a.first()).toHaveClass(/btn-primary/);
 });
@@ -44,7 +45,7 @@ test('the main picture starts on After, and Before shows the old first screen', 
 
 test('sections of the sketch, in order', async ({ page }) => {
   await page.goto(PAGE);
-  await expect(page.locator('main h2:not(.label)')).toHaveText(['Three decisions I would defend', 'Try the flow', 'How I got there', 'What changed']);
+  await expect(page.locator('main h2:not(.label)')).toHaveText(['Three decisions I would defend', 'Try the flow', 'When things go wrong', 'How I got there', 'What changed']);
   await expect(page.locator('#decisions [data-decision] h3')).toHaveText(['Design for the phone first', 'The payment plan comes first', 'Patterns that adapt to each case']);
   await expect(page.locator('#decisions .pills')).toHaveCount(0);
   await expect(page.locator('#process [data-case-block] h3')).toHaveText(['Map the whole journey first', 'Learn the rules with product and analytics', 'Country rules inside one structure', 'Work with the team through development']);
@@ -71,6 +72,22 @@ test('the flow tabs start on Main flow, and swap to the Estonian AIS flow', asyn
   await expect(sw.getByRole('tab', { name: 'Estonia · AIS flow' })).toHaveAttribute('aria-selected', 'true');
   await expect(sw.locator('[data-proof-panel]:visible figcaption')).toContainText('The Estonian AIS flow');
   await expect(sw.locator('[data-proof-panel]:visible')).toHaveCount(1);
+});
+
+test('when things go wrong: the endings, and tabs for three errors inside a step', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator('#errors [data-case-block] h3')).toHaveText(['Every ending has its own screen', 'Errors stay in the step']);
+  await expect(page.locator('#errors [data-case-block] .label')).toHaveText(['endings', 'errors']);
+  await expect(page.locator('#errors [data-case-block]').first().locator('figcaption')).toContainText('The five endings on mobile');
+  const sw = page.locator('[data-switch="errors-switch"]');
+  await expect(sw.getByRole('tab')).toHaveText(['Contact details', 'Signing code', 'Consent']);
+  await expect(sw.getByRole('tab', { name: 'Contact details' })).toHaveAttribute('aria-selected', 'true');
+  await expect(sw.locator('[data-proof-panel]:visible figcaption')).toContainText('Saving the contact details failed');
+  await sw.getByRole('tab', { name: 'Consent' }).click();
+  await expect(sw.getByRole('tab', { name: 'Consent' })).toHaveAttribute('aria-selected', 'true');
+  await expect(sw.locator('[data-proof-panel]:visible figcaption')).toContainText('Missing consent');
+  await expect(sw.locator('[data-proof-panel]:visible')).toHaveCount(1);
+  await expect(page.locator('main')).not.toContainText('Roque');
 });
 
 test('the payment plan comes first: a pin outlines its part and shows its note under it', async ({ page }) => {
@@ -167,6 +184,6 @@ test.describe('without JavaScript', () => {
 test('looks the same as the approved screenshots', async ({ page }) => {
   await page.goto(PAGE);
   await page.evaluate(async () => { await document.fonts.ready; for (const img of Array.from(document.images)) { img.loading = 'eager'; if (!img.complete) await new Promise((r) => { img.onload = img.onerror = r; }); } });
-  for (const sel of ['[data-case-summary]', '#decisions', '#process', '#result', '[data-next-case]'])
+  for (const sel of ['[data-case-summary]', '#decisions', '#errors', '#process', '#result', '[data-next-case]'])
     await expect(page.locator(sel)).toHaveScreenshot(`hire-purchase-${sel.replace(/[^a-z]+/gi, '-').replace(/^-|-$/g, '')}.png`);
 });
