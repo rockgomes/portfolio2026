@@ -24,11 +24,11 @@ subtitle: "Dealfront · 2025 · AI feature in a live product"
 facts:
   role: "Senior Product Designer on the Company Profile team."
   context: "The whole company had about two weeks to build features on an AI backend that was ready and tested. We worked in two rounds, about a week each. I worked with one PM and several developers."
-  made: "AI blocks on Activity and Contacts, the AI Insights tab, question cards, pinning, a contacts filter and answers that show their source. Later I built the interactive replica of the profile myself, with Claude."
-  tools: "v0 by Vercel to explore ideas, Figma to design, Claude to build the replica later."
+  made: "AI blocks on Activity and Contacts, the AI Insights tab, question cards, pinning, a contacts filter and answers that show their source. Dealfront's design system had no AI parts, so I made most of them myself, as master components in Figma. Later I built the interactive replica of the profile myself, with Claude."
+  tools: "v0 by Vercel to explore ideas, Figma to design, Claude to build the replica later. The AI parts are based on my own experience, the AI tools of that time, and what I tried in v0."
 problem: "The Activity and Contacts tabs had all the data, but it was not sorted. To find the useful visits or the right person, people read everything by hand. They did company research on Google, in another tab."
 decision: "I let people ask the AI questions. Every AI block opens with ready questions that run in one click. People can also save their own questions and use them again on the next company."
-result: "Both rounds shipped in beta within two weeks. People asked questions and pinned them, which is what I designed for. I stayed a few more weeks, and people kept using it in that time."
+result: "Both rounds shipped in beta within two weeks. A few days later, a few dozen people were using it, and about half of them saved their own questions. Most saved the same questions, as we expected, and asked them again on each company."
 links:
   - label: "Open the live demo"
     href: "https://dealfront-ai-company-profile.netlify.app"
@@ -77,7 +77,7 @@ export const img = (src, alt) => ({ kind: 'image', src, alt, width: src.width, h
   <CaseBlock label="decision 3 of 4" data-decision="3" title="Show where the answer comes from">
     Round one shipped with a line that says the AI can make mistakes. That line asks you to check the answer, but gives you no way to check it. In round two, answers come back in numbered sections. On AI Insights, each claim has a Source link you can open. When the AI finds nothing, the answer says that.
     <ProofSwitch slot="proof" kind="tabs" id="source" label="where the AI reads" selected={1} items={[
-      { label: 'Activity', caption: '', media: img(activity, 'An AI activity answer with the question shown above it, key points as bullets, and thumbs up and down.') },
+      { label: 'Activity', caption: 'On Activity, the answer shows the question above it, the key points as bullets, and thumbs up and down.', media: img(activity, 'An AI activity answer with the question shown above it, key points as bullets, and thumbs up and down.') },
       { label: 'AI Insights', caption: 'On AI Insights each claim has a link, because the information comes from outside sources. When the AI finds nothing, it says so.', media: img(insights, 'An AI Insights answer in numbered sections, each claim with a Source link, and one section that says nothing was found.') },
     ]} />
   </CaseBlock>
@@ -119,7 +119,9 @@ export const img = (src, alt) => ({ kind: 'image', src, alt, width: src.width, h
   <TwoCol
     left={{ label: 'outcome', items: [
       'Both rounds shipped in beta within two weeks',
-      'People asked questions and also pinned them, which is harder to get people to do',
+      'A few days after launch, a few dozen people were using it',
+      'About half of them saved their own questions, which is harder to get people to do',
+      'Most saved the same questions, as we expected, and asked them again on each company',
       'I stayed a few more weeks, and people kept using it in that time',
       'I left before I could see if they kept using it for longer',
     ] }}
