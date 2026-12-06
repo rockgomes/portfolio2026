@@ -37,10 +37,27 @@ test('the main picture starts on After, and Before shows the old customer page',
 
 test('sections of the sketch, in order', async ({ page }) => {
   await page.goto(PAGE);
-  await expect(page.locator('main h2:not(.label)')).toHaveText(['Three decisions I would defend', 'How I got there', 'The parts behind it', 'What changed']);
+  await expect(page.locator('main h2:not(.label)')).toHaveText(['Three decisions I would defend', 'Edge cases', 'How I got there', 'The parts behind it', 'What changed']);
   await expect(page.locator('#decisions [data-decision] h3')).toHaveText(['Records open beside the customer', 'Every status sits next to its fix', 'One search for every number']);
   await expect(page.locator('#process [data-case-block] h3')).toHaveText(['Map every screen before drawing one', 'Ask the people who use it, then check the data', 'A moodboard before the screens', 'Work with the developers during the build']);
   await expect(page.locator('#process .pills')).toHaveCount(0);
+});
+
+test('edge cases: permission tabs, and tabs for empty and failed states', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator('#edge [data-case-block] h3')).toHaveText(['Each agent sees what their role allows', 'Say what happened, in place']);
+  await expect(page.locator('#edge [data-case-block] .label')).toHaveText(['permissions', 'empty and failed']);
+  const perm = page.locator('[data-switch="permissions"]');
+  await expect(perm.getByRole('tab')).toHaveText(['View', 'Manage', 'Edit']);
+  await expect(perm.getByRole('tab', { name: 'View' })).toHaveAttribute('aria-selected', 'true');
+  await perm.getByRole('tab', { name: 'Edit' }).click();
+  await expect(perm.locator('[data-proof-panel]:visible figcaption')).toContainText('Edit link');
+  await expect(perm.locator('[data-proof-panel]:visible')).toHaveCount(1);
+  const st = page.locator('[data-switch="empty-failed"]');
+  await expect(st.getByRole('tab')).toHaveText(['No results', 'Search rules', 'Failed to load']);
+  await st.getByRole('tab', { name: 'Failed to load' }).click();
+  await expect(st.locator('[data-proof-panel]:visible figcaption')).toContainText('The history block could not load');
+  await expect(st.locator('[data-proof-panel]:visible')).toHaveCount(1);
 });
 
 test('the old Webflow body is gone', async ({ page }) => {

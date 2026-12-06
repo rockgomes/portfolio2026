@@ -43,6 +43,7 @@ import CaseSection from '../../components/case/CaseSection.astro';
 import CaseBlock from '../../components/case/CaseBlock.astro';
 import InspectPins from '../../components/case/InspectPins.astro';
 import Proof from '../../components/case/Proof.astro';
+import ProofSwitch from '../../components/case/ProofSwitch.astro';
 import TwoCol from '../../components/case/TwoCol.astro';
 import panel from '../../assets/projects/inbank---customer-service-backoffice/inbank-cs-new-open.png';
 import contract from '../../assets/projects/inbank---customer-service-backoffice/desktop-white.avif';
@@ -51,6 +52,12 @@ import screenMap from '../../assets/projects/inbank---customer-service-backoffic
 import moodboard from '../../assets/projects/inbank---customer-service-backoffice/screenshot-202024-11-03-20at-2001-24-35.avif';
 import shipped from '../../assets/projects/inbank---customer-service-backoffice/nbank-cs-backoffice.avif';
 import parts from '../../assets/projects/inbank---customer-service-backoffice/group-16763.avif';
+import permView from '../../assets/projects/inbank---customer-service-backoffice/case-perm-view.png';
+import permManage from '../../assets/projects/inbank---customer-service-backoffice/case-perm-manage.png';
+import permEdit from '../../assets/projects/inbank---customer-service-backoffice/case-perm-edit.png';
+import emptySearch from '../../assets/projects/inbank---customer-service-backoffice/case-empty-search.png';
+import searchRules from '../../assets/projects/inbank---customer-service-backoffice/case-search-rules.png';
+import historyFailed from '../../assets/projects/inbank---customer-service-backoffice/case-history-failed.png';
 
 export const img = (src, alt) => ({ kind: 'image', src, alt, width: src.width, height: src.height });
 
@@ -66,6 +73,25 @@ export const img = (src, alt) => ({ kind: 'image', src, alt, width: src.width, h
   <CaseBlock label="decision 3 of 3" data-decision="3" title="One search for every number">
     Customers call with whatever number they have: an ID code, a contract, an account, a username. One search box takes all of them, and each result shows what it matched.
     <Proof slot="proof" caption="The global search: one query finds the customer by ID code, account numbers and username." media={img(search, 'The global search open: two customers named Sirje Tamm, each with an ID code, account numbers and a username.')} />
+  </CaseBlock>
+</CaseSection>
+
+<CaseSection title="Edge cases" subtitle="permissions, empty results, and errors" id="edge">
+  <CaseBlock label="permissions" title="Each agent sees what their role allows">
+    Not every agent may see prices or change an asset. The same page shows more or less, depending on the agent's permission. With the basic one, they see the asset and its partners. With more rights, they also see the price, and they can edit the serial number.
+    <ProofSwitch slot="proof" kind="tabs" id="permissions" label="Permission" items={[
+      { label: 'View', caption: 'The basic permission: the asset details and its partners.', media: img(permView, 'A rental asset page with two cards: Details, with type, category, status, product code, EAN and serial number, and Partners, with buyback, repair and insurance.') },
+      { label: 'Manage', caption: 'With manage rights, the price card shows too.', media: img(permManage, 'The same asset page with a third card in the middle: Price, with net price, VAT, discounts, trade-in value and buyback value.') },
+      { label: 'Edit', caption: 'With edit rights, the serial number gets an Edit link.', media: img(permEdit, 'The same asset page with the Price card, and an Edit link next to the serial number.') },
+    ]} />
+  </CaseBlock>
+  <CaseBlock label="empty and failed" title="Say what happened, in place">
+    When a search finds nothing or a block fails to load, the page says so where the result should be. The query stays on screen, and the rest of the page keeps working.
+    <ProofSwitch slot="proof" kind="tabs" id="empty-failed" label="State" items={[
+      { label: 'No results', caption: 'An asset search that finds nothing. The query stays at the top, so the agent can check it.', media: img(emptySearch, 'The asset search page: Results for 000IKUD2GJH9W, and the message No assets found.') },
+      { label: 'Search rules', caption: 'The search shows its rule before the agent searches: at least 6 characters. Search stays off until then.', media: img(searchRules, 'The Asset search dialog over the results: an empty Unique identifier field with the hint Min. 6 characters, a Cancel button and a greyed-out Search button.') },
+      { label: 'Failed to load', caption: 'The history block could not load. The message sits inside the block, and the filters stay in place.', media: img(historyFailed, 'The History block with its tabs and Type and Event filters, and a red message that says Failed to load.') },
+    ]} />
   </CaseBlock>
 </CaseSection>
 
