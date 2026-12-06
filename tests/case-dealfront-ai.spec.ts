@@ -66,7 +66,7 @@ test('sections of the sketch, in order', async ({ page }) => {
 const switches = [
   ['design', 'Dropped: Generate', 'cannot choose what the AI writes', 'Shipped: question cards', 'already wanted to ask'],
   ['table', 'Shipped: filter toggle', 'only the recommended people show', 'Dropped: icon and hover', 'you hover to find out why'],
-  ['source', 'AI Insights', 'each claim has a link', 'Activity', ''],
+  ['source', 'AI Insights', 'each claim has a link', 'Activity', 'the key points as bullets'],
   ['pinning', 'Nine cards', 'Nine cards fit', 'Pin a question', 'You write the prompt once'],
 ] as const;
 
