@@ -1,0 +1,38 @@
+---
+// A wall of colour swatches for a design system case study (sketch 719:1628, Figma Doc / Swatch 389:242): one row per
+// colour family, each swatch with its step and its value. The colours are the client's system, given as content
+// (src/data), so they are set inline and do not change with this site's theme.
+interface Family { name: string; swatches: [name: string, hex: string][] }
+interface Props { families: Family[]; caption?: string }
+const { families, caption } = Astro.props;
+---
+<figure class="wall" data-colour-wall>
+  {families.map((f) => (
+    <div class="family">
+      <p class="name t-label">{f.name}</p>
+      <ul>
+        {f.swatches.map(([name, hex]) => (
+          <li>
+            <span class="chip" style={`background:${hex}`} aria-hidden="true"></span>
+            <span class="step t-mono-small">{name.startsWith(`${f.name}/`) ? name.split('/')[1] : name}</span>
+            <span class="hex">{hex}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style>
+  .wall { margin: 0; display: flex; flex-direction: column; gap: var(--space-24); }
+  .family { display: flex; flex-direction: column; gap: var(--space-8); }
+  .name { margin: 0; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--space-12) var(--space-8); }
+  li { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+  .chip { display: block; height: 72px; border: 1px solid var(--color-border-subtle); }
+  .step { color: var(--color-text-primary); overflow-wrap: anywhere; }
+  .hex { font: var(--type-mono-label); letter-spacing: var(--tracking-mono-label); color: var(--color-text-secondary); }
+  figcaption { font: var(--type-body-small); color: var(--color-text-secondary); }
+  @media (max-width: 1040px) { ul { grid-template-columns: repeat(5, minmax(0, 1fr)); } .chip { height: 56px; } }
+  @media (max-width: 400px) { .hex { display: none; } }
+</style>

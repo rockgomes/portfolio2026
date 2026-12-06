@@ -11,6 +11,7 @@ const PAGES = [
   '/?view=recruiter',
   '/project/flex-academy',
   '/project/inbank---customer-service-backoffice',
+  '/project/well---design-system',
   '/experiments/fieldset',
   '/404',
 ];
