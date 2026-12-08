@@ -57,7 +57,7 @@ export const img = (src, alt) => ({ kind: 'image', src, alt, width: src.width, h
 
 <CaseSection title="Three decisions I would defend" subtitle="in the order I made them" id="decisions">
   <CaseBlock label="decision 1 of 3" data-decision="1" title="Views belong to one list" pills={['dropped: a new list every time', 'dropped: views shared across lists', 'chosen: views inside their list']}>
-    People made a new list every time they wanted to see a smaller group of companies. I looked at three places to save a filter: as a new list, as a view that every list shares, or as a view inside one list. A new list was the thing we wanted to stop. A shared view did not work, because a group like "low engagement" only makes sense for the list it came from. So each view belongs to one list.
+    People made a new list every time they wanted to see a smaller group of companies. I looked at three places to save a filter: as a new list, as a view that every list shares, or as a view inside one list. A new list was the thing we wanted to stop. A shared view did not work, because a group like "low engagement" only makes sense for the list it came from. So each view belongs to one list. I built the three options in v0 and tested them with 10 people, 5 from inside Dealfront and 5 customers, before the developers started.
     <Proof slot="proof" caption="The view selector is in the list's own toolbar, under the list name." media={img(toolbar, 'The list header: the list name CRM Connected with its size, 29k, and the Default view selector in the same toolbar, next to the filter and column icons.')} />
   </CaseBlock>
   <CaseBlock label="decision 2 of 3" data-decision="2" title="Save filters and columns together">
