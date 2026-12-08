@@ -2,6 +2,8 @@
 // Figma: Section / Design systems (48:1690). The four "how I build them" cards are small working tools (motion plan, moment 05).
 import SectionHeader from './SectionHeader.astro';
 import Glyph from './Glyph.astro';
+import PropsPanel from './PropsPanel.astro';
+import SpecCard from './SpecCard.astro';
 const systems = [
   { label: 'Inbank DS', name: 'Inbank', when: '2023 - 2024', facts: ['Built from scratch right after the rebrand', 'One system for checkout in four countries and the back-office', 'Accessibility rules (WCAG) built in before the audit'], tags: ['Tokens', 'Components', 'Accessibility'] },
   { label: 'Bigbank DS', name: 'Bigbank', when: '2016 - 2020', facts: ['Built together with one other designer', 'A component library in code, used directly in the product', 'One system for every branch and market'], tags: ['Components', 'Code', 'Research'] },
@@ -44,9 +46,7 @@ const chains = [
     <div class="specimens">
       <p class="how t-mono-label">how I build them</p>
       <div class="spec-grid">
-        <article class="spec">
-          <h3 class="spec-h"><span class="t-heading-item">One button set with variants</span></h3>
-          <div class="area">
+        <SpecCard title="One button set with variants" caption="One component set with Variant, State and Size. Teams pick a combination, so nobody copies a button and changes it.">
             <div class="set-wrap">
             <p class="fig t-mono-label"><Glyph kind="master" /> Button<span class="pick" data-pick></span></p>
             <div class="set" role="group" aria-label="Button variants: pick one" data-set>
@@ -55,35 +55,22 @@ const chains = [
               ))}
             </div>
             </div>
-          </div>
-          <p class="cap t-body-small">One component set with Variant, State and Size. Teams pick a combination, so nobody copies a button and changes it.</p>
-        </article>
+        </SpecCard>
 
-        <article class="spec">
-          <h3 class="spec-h"><span class="t-heading-item">Properties for small changes</span></h3>
-          <div class="area" data-drag-bounds>
-            <div class="ip">
-              <div class="inst" data-draggable>
-                <p class="fig t-mono-label"><Glyph kind="variant" /> Button</p>
-                <span class="btn-demo" data-btn data-variant="Primary" data-state="Default" data-size="Medium" aria-hidden="true"><span class="ico t-mono-small" data-icon>+</span><span data-label>Save as view</span></span>
-              </div>
-              <div class="props t-mono-label" role="group" aria-label="Button properties">
-                <p class="ph"><Glyph kind="variant" /> Button</p>
-                <p class="pr"><span class="k"><i class="mut"><Glyph kind="prop" /></i>Variant</span><button type="button" class="v" data-prop="variant" aria-label="Variant: Primary. Change">Primary ▾</button></p>
-                <p class="pr"><span class="k"><i class="mut"><Glyph kind="prop" /></i>State</span><button type="button" class="v" data-prop="state" aria-label="State: Default. Change">Default ▾</button></p>
-                <p class="pr"><span class="k"><i class="mut"><Glyph kind="prop" /></i>Size</span><button type="button" class="v" data-prop="size" aria-label="Size: Medium. Change">Medium ▾</button></p>
-                <p class="pr"><label class="k" for="ds-label"><i class="pur">T</i>Label</label><input id="ds-label" class="v vin" data-prop="label" value="Save as view" maxlength="18" autocomplete="off" spellcheck="false" /></p>
-                <p class="pr"><span class="k"><i class="pur"><Glyph kind="bool" /></i>Show icon</span><button type="button" class="tg" role="switch" aria-checked="true" aria-label="Show icon" data-prop="show"></button></p>
-                <p class="pr"><span class="k"><i class="pur"><Glyph kind="variant" /></i>Icon</span><button type="button" class="v" data-prop="icon" aria-label="Icon: plus. Change"><Glyph kind="variant" /> <span data-icon-name>plus</span> ▾</button></p>
-              </div>
-            </div>
-          </div>
-          <p class="cap t-body-small">Text, boolean and instance-swap properties handle small changes. I use variants only for real visual changes, so the set stays small.</p>
-        </article>
+        <SpecCard title="Properties for small changes" bounds caption="Text, boolean and instance-swap properties handle small changes. I use variants only for real visual changes, so the set stays small.">
+            <PropsPanel name="Button" label="Button properties" draggable rows={[
+              { kind: 'variant', name: 'Variant', key: 'variant', value: 'Primary' },
+              { kind: 'variant', name: 'State', key: 'state', value: 'Default' },
+              { kind: 'variant', name: 'Size', key: 'size', value: 'Medium' },
+              { kind: 'text', name: 'Label', key: 'label', value: 'Save as view', id: 'ds-label' },
+              { kind: 'bool', name: 'Show icon', key: 'show', value: true },
+              { kind: 'swap', name: 'Icon', key: 'icon', value: 'plus' },
+            ]}>
+              <span class="btn-demo" data-btn data-variant="Primary" data-state="Default" data-size="Medium" aria-hidden="true"><span class="ico t-mono-small" data-icon>+</span><span data-label>Save as view</span></span>
+            </PropsPanel>
+        </SpecCard>
 
-        <article class="spec">
-          <h3 class="spec-h"><span class="t-heading-item">Three layers of tokens</span></h3>
-          <div class="area">
+        <SpecCard title="Three layers of tokens" caption="Primitives hold the raw values. Semantic tokens say where each value is used. Components use only semantic tokens, so a rebrand changes only tokens.">
             <div class="chains t-mono-small" data-chains>
               {chains.map((c, i) => (
                 <p class="chain" data-brand-row={i === 0 ? '' : undefined}>
@@ -93,21 +80,15 @@ const chains = [
               ))}
             </div>
             <p class="hint t-mono-label">click the first swatch to rebrand the buttons above</p>
-          </div>
-          <p class="cap t-body-small">Primitives hold the raw values. Semantic tokens say where each value is used. Components use only semantic tokens, so a rebrand changes only tokens.</p>
-        </article>
+        </SpecCard>
 
-        <article class="spec">
-          <h3 class="spec-h"><span class="t-heading-item">Dark and light modes</span></h3>
-          <div class="area">
+        <SpecCard title="Dark and light modes" caption="One set of components with a Dark and a Light mode. This page switches between them, and no frame is copied.">
             <div class="modes" aria-hidden="true">
               <div class="mode" data-theme-sample="dark"><p class="ml t-mono-label">mode: dark<span class="here" data-here="dark"> · this page</span></p><div class="sample"><p class="st">Dynamic Lists</p><p class="sd t-body-small">One list, many views.</p><span class="stag ui-tag">Data, SaaS</span></div></div>
               <div class="mode" data-theme-sample="light"><p class="ml t-mono-label">mode: light<span class="here" data-here="light"> · this page</span></p><div class="sample"><p class="st">Dynamic Lists</p><p class="sd t-body-small">One list, many views.</p><span class="stag ui-tag">Data, SaaS</span></div></div>
             </div>
             <button type="button" class="btn" data-mode-switch>Switch this page to dark</button>
-          </div>
-          <p class="cap t-body-small">One set of components with a Dark and a Light mode. This page switches between them, and no frame is copied.</p>
-        </article>
+        </SpecCard>
       </div>
     </div>
   </div>
@@ -137,10 +118,6 @@ const chains = [
   .specimens { display: flex; flex-direction: column; gap: var(--space-24); }
   .how { margin: 0; color: var(--color-annotation-measure); }
   .spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24); }
-  .spec { display: flex; flex-direction: column; gap: 14px; padding: var(--space-24); background: var(--color-surface-raised); border: 1px solid var(--color-border-strong); min-width: 0; }
-  .spec-h { margin: 0; display: flex; gap: 10px; align-items: baseline; color: var(--color-text-primary); }
-  .area { flex: 1 0 auto; min-height: 230px; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; padding: var(--space-32) var(--space-24); background: var(--color-surface-stage); overflow: hidden; }
-  .cap { margin: 0; color: var(--color-text-secondary); }
   /* The set's name sits on its top-left corner, like an instance's name in the Properties card */
   .set-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
   .set { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border: 1px dashed var(--color-figma-component); border-radius: 4px; }
@@ -154,8 +131,6 @@ const chains = [
   .sec.hov, .gho.hov { color: var(--color-text-primary); }
   .gho.hov { background: var(--color-border-subtle); }
   .dis { opacity: 0.4; }
-  .ip { display: flex; gap: var(--space-24); align-items: center; }
-  .inst { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   /* The demo button follows the properties panel (and the variant set) through data attributes */
   /* The purple outline is the selected instance, as in Figma; the button inside is the site's button */
   .btn-demo { display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: var(--radius-control); background: var(--brand); color: var(--color-surface-page); border: 1px solid var(--brand); outline: 1px solid var(--color-figma-component); outline-offset: 2px; font: 500 12.5px/18px var(--font-sans); white-space: nowrap; transition: background-color 0.4s, border-color 0.4s; }
@@ -168,21 +143,6 @@ const chains = [
   .btn-demo[data-state='Disabled'] { opacity: 0.4; }
   .btn-demo[data-size='Small'] { padding: 3px 8px; font-size: 12px; }
   .btn-demo[data-size='Large'] { padding: 8px 14px; font-size: 14px; }
-  .props { width: 230px; display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; background: var(--color-surface-raised); border: 1px solid var(--color-border-strong); border-radius: 4px; }
-  .props p { margin: 0; }
-  .ph { color: var(--color-figma-component); }
-  .pr { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); white-space: nowrap; }
-  .k { display: flex; gap: 6px; color: var(--color-text-secondary); }
-  .k i { font-style: normal; display: inline-flex; align-items: center; } .mut { color: var(--color-text-muted); } .pur { color: var(--color-figma-component); }
-  .v { color: var(--color-text-primary); }
-  button.v, .vin { margin: -2px -4px; padding: 2px 4px; border: 0; border-radius: 3px; background: transparent; font: inherit; letter-spacing: inherit; cursor: pointer; }
-  button.v:hover, .vin:hover, .vin:focus { background: var(--color-surface-stage); }
-  .vin { width: 16ch; text-align: right; cursor: text; outline: 0; }
-  .vin:focus-visible { outline: 2px solid var(--color-annotation-measure); outline-offset: 1px; }
-  .tg { position: relative; width: 24px; height: 14px; flex: none; padding: 0; border: 0; border-radius: 7px; background: var(--color-figma-component); cursor: pointer; transition: background 0.2s; }
-  .tg::after { content: ''; position: absolute; top: 2px; left: 12px; width: 10px; height: 10px; border-radius: 5px; background: var(--color-surface-page); transition: left 0.2s cubic-bezier(.2,.8,.2,1); }
-  .tg[aria-checked='false'] { background: var(--color-border-strong); }
-  .tg[aria-checked='false']::after { left: 2px; }
   .chains { display: flex; flex-direction: column; gap: 10px; }
   .chain { margin: 0; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
   .sw { width: 10px; height: 10px; border: 1px solid var(--color-border-strong); flex: none; }
@@ -196,7 +156,6 @@ const chains = [
   .hint { margin: var(--space-4) 0 0; color: var(--color-text-muted); }
   .here { display: none; color: var(--color-text-muted); }
   .mode[data-active] .here { display: inline; }
-  @media (prefers-reduced-motion: reduce) { .tg, .tg::after { transition: none; } }
   .modes { display: flex; gap: var(--space-16); }
   .mode { display: flex; flex-direction: column; gap: 6px; }
   .ml { margin: 0; color: var(--color-figma-component); }
@@ -212,8 +171,7 @@ const chains = [
   @media (max-width: 1040px) { .spec-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 860px) { .systems { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 560px) {
-    .area { height: auto; min-height: 230px; overflow-x: auto; justify-content: flex-start; align-items: flex-start; }
-    .ip, .modes { flex-direction: column; align-items: flex-start; }
+    .modes { flex-direction: column; align-items: flex-start; }
     .chain { flex-wrap: wrap; white-space: normal; } .prim, .sem, .use { width: auto; }
   }
 </style>

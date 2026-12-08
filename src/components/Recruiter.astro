@@ -4,6 +4,7 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import CopyEmail from './CopyEmail.astro';
+import { isPrivate } from '../lib/private';
 
 const pills = ['Contract or full-time', 'Remote first', 'Tallinn, Estonia (UTC+2)'];
 const facts = [
@@ -22,8 +23,9 @@ const lines: Record<string, string> = Object.fromEntries([
   ['inbank---hire-purchase', 'Checkout redesign across 4 countries. Fewer support tickets.'],
   ['pipedrive---app-management', 'Pipedrive marketplace apps, managed in one place.'],
 ]);
-const projects = await getCollection('projects');
-const experiments = await getCollection('experiments');
+// Private items are left out of every listing (src/lib/private.ts), as on the Projects grid.
+const projects = (await getCollection('projects')).filter((p) => !isPrivate(p.data));
+const experiments = (await getCollection('experiments')).filter((e) => !isPrivate(e.data));
 const total = projects.length + experiments.length;
 const row = (e: (typeof projects)[number] | (typeof experiments)[number], line: string) => ({
   href: e.collection === 'projects' ? `/project/${e.id}` : `/experiments/${e.id}`,

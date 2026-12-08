@@ -1,0 +1,17 @@
+---
+// Whole component sets from a Figma file, side by side at their real size and cut at the bottom (sketch 719:1628): it
+// shows how big a set is, where one picked variant cannot. Uses the Proof frame.
+import Proof from './Proof.astro';
+interface Props { sets: { src: string; alt: string; width: number; height: number }[]; caption: string }
+const { sets, caption } = Astro.props;
+---
+<Proof caption={caption}>
+  <div class="sets" data-set-wall>
+    {sets.map((s) => <img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" style={`flex:${s.width} 1 0`} />)}
+  </div>
+</Proof>
+<style>
+  .sets { display: flex; gap: var(--space-24); align-items: flex-start; max-height: 900px; overflow: hidden; padding: 0 var(--space-8); }
+  img { display: block; min-width: 0; height: auto; }
+  @media (max-width: 720px) { .sets { max-height: 520px; gap: var(--space-8); } }
+</style>

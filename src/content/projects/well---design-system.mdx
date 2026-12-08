@@ -1,0 +1,87 @@
+---
+name: "Well - Design system"
+heroTitle: "Well - Design system"
+heroDescription: "Well, a UK pharmacy, was building a back-office for the care homes it supplies. Its design system was a ready-made kit with no Well brand in it. I gave it the Well layer: which colours are Well's, named tokens, components made for a pharmacy back-office, and contrast checked against WCAG."
+homeImage: "../../assets/projects/well---design-system/cycle-board.png"
+homeImageAlt: "The cycle of one care home in the back-office, as a board of order stages"
+type: "client"
+industry: ["B2B", "Healthcare"]
+focus: ["Design systems", "Accessibility"]
+tagsToCheck: true
+# Hidden from the homepage and the next case links until Rock picks its card picture and its place in the order.
+private: true
+cardCompany: "Well"
+cardYear: "2026"
+cardTitle: "Well design system"
+cardLine: "Gave a ready-made kit the Well brand: 72 colours, 47 named tokens, and deeper components for a pharmacy back-office."
+cardToCheck: true
+subtitle: "Well · 2026 · design system"
+facts:
+  role: "Senior Product Designer, contract. Owned the care homes back-office and the design system."
+  context: "Well (Bestway Group), a UK pharmacy. The developers build with shadcn and Tailwind."
+  made: "72 Well colours, 47 named tokens, the Button, the Badge, the back-office header and navigation, and the parts for the care homes screens."
+  tools: "Figma"
+problem: "The design system was a ready-made kit with no Well brand in it, so the product drifted away from the brand."
+decision: "I kept the kit, because it matches the code, and added a Well layer on top: rules for which colours are Well's, named tokens, deeper components, and contrast checks."
+caseImage:
+  src: "../../assets/projects/well---design-system/cycle-board.png"
+  alt: "The cycle of one care home: the care home header with beds and occupancy, tabs, the cycle navigation with an Active badge, search and sorting, and a board with one column per order stage. Each column has a count, a progress bar and order cards. Two cards have a Labeling query and a Clinical query badge."
+  caption: "The cycle of one care home, built from the system parts."
+copyToCheck: true
+---
+import CaseSection from '../../components/case/CaseSection.astro';
+import CaseBlock from '../../components/case/CaseBlock.astro';
+import ColourWall from '../../components/case/ColourWall.astro';
+import ContrastTable from '../../components/case/ContrastTable.astro';
+import InspectPins from '../../components/case/InspectPins.astro';
+import Proof from '../../components/case/Proof.astro';
+import SetWall from '../../components/case/SetWall.astro';
+import TokenChain from '../../components/case/TokenChain.astro';
+import WellPlayground from '../../components/case/WellPlayground.astro';
+import Stats from '../../components/Stats.astro';
+import { families, contrastRows, well, buttonPins, buttonPinTokens, buttonPinSpaces } from '../../data/well-ds';
+import cycleNav from '../../assets/projects/well---design-system/cycle-navigation.png';
+
+<CaseSection title="The colours that are Well's" subtitle="72 raw colours, 47 named tokens" id="colours" gap={64}>
+  <Stats stats={[
+    { value: '72', count: 72, unit: 'colours', text: "Well's own colours. The Badge adds more, for its many states." },
+    { value: '47', count: 47, unit: 'tokens', text: 'Named tokens. Each one says where a colour is used.' },
+    { value: '110', count: 110, unit: 'variants', text: 'In the Button: 6 types, 5 states, and 4 sizes.' },
+    { value: '126', count: 126, unit: 'variants', text: 'In the Badge: 14 colours, 3 styles, and 3 states.' },
+  ]} />
+  <ColourWall families={families} caption="70 of the 72 Well colours. White and black are left out. The last row holds the brand extras." />
+  <CaseBlock label="tokens" title="A named token says where a colour is used">
+    I set a short list of Well colours: 72 raw colours and 47 named tokens. A named token says where a colour is used, for example the background of a primary button. Components use named tokens, so a change to one colour reaches every part that uses it.
+    <TokenChain slot="proof" caption="Raw colour, then named token, then the part that uses it." chains={[
+      { raw: 'hale/500', hex: well('hale/500'), token: 'color/button/primary/bg', use: 'Button, primary' },
+      { raw: 'red/500', hex: well('red/500'), token: 'color/button/destructive/bg', use: 'Button, destructive' },
+      { raw: 'neutral/600', hex: well('neutral/600'), token: 'color/text/secondary', use: 'Supporting text' },
+    ]} />
+  </CaseBlock>
+</CaseSection>
+
+<CaseSection title="The Button, taken apart" subtitle="one component, every part named" id="button" gap={64}>
+  <CaseBlock label="anatomy" title="Each part of the Button has a token">
+    This is the large primary Button, four times its real size. Click a pin to see the tokens and the sizes of that part.
+    <div slot="proof" class="proof-narrow">
+      <InspectPins pins={buttonPins} tokens={buttonPinTokens} spaces={buttonPinSpaces} width={160} height={80}
+        light={{ src: '/embeds/well-design-system/well-ds-button-anatomy.svg', alt: 'The large primary Well Button: white label on a dark blue background with rounded corners' }} />
+    </div>
+  </CaseBlock>
+  <SetWall caption="The full Button set (110 variants) and Badge set (126 variants), as they are in the Figma file. The picture is cut at the bottom." sets={[
+    { src: '/embeds/well-design-system/well-ds-button-set.png', alt: 'The Button component set in Figma: rows of primary, secondary, destructive, outline, ghost and link buttons, each in five states and four sizes', width: 809, height: 1932 },
+    { src: '/embeds/well-design-system/well-ds-badge-set.png', alt: 'The Badge component set in Figma: 14 colours, each as solid, outline and minimal, in three states', width: 422, height: 2072 },
+  ]} />
+</CaseSection>
+
+<CaseSection title="Accessibility" subtitle="contrast, checked pair by pair" id="accessibility" gap={64}>
+  <CaseBlock label="the rule" title="Bright colours for fills, dark text on top">
+    Amber and tonic are too light to read as text on white. I kept them bright and set a rule: status colours are for fills and dots, and the text on them is dark.
+    <Proof slot="proof" caption="Active, Completed, and Upcoming in the cycle navigation: pale fill, bright dot, dark text." media={{ kind: 'image', src: cycleNav, alt: 'The cycle navigation in three states: Active with a green badge, Completed with a blue badge, Upcoming with a yellow badge. Each badge has a pale fill, a bright dot and dark text', width: cycleNav.width, height: cycleNav.height }} />
+  </CaseBlock>
+  <ContrastTable rows={contrastRows} caption="WCAG contrast ratios, worked out from the token values. AA asks 4.5 for text and 3.0 for borders and focus rings." laterNote="Updated in 2026 for this case study." />
+</CaseSection>
+
+<CaseSection title="Try the parts" subtitle="the Button and the Input, in Well colours" id="try" gap={48}>
+  <WellPlayground />
+</CaseSection>

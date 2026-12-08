@@ -1,0 +1,111 @@
+---
+// The Well Button and Input in the homepage "Properties for small changes" card (SpecCard.astro and PropsPanel.astro,
+// the same ones as the homepage), two per row as on the homepage. Same logic as there: click a value in the panel and
+// it changes. The rows are the component properties in the Figma file, and the colours are the Well tokens
+// (src/data/well-ds.ts).
+import SpecCard from '../SpecCard.astro';
+import PropsPanel from '../PropsPanel.astro';
+import { variants, buttonStates, inputStates, buttonLook, inputLook, well, type Look } from '../../data/well-ds';
+const css = (l: Look) => Object.entries(l.vars).map(([k, v]) => `${k}:${v}`).join(';');
+---
+<div class="pg" data-well-pg data-variants={JSON.stringify(variants)} data-bstates={JSON.stringify(buttonStates)} data-istates={JSON.stringify(inputStates)} data-req={well('color/feedback/error')}>
+  <SpecCard title="The Well Button" bounds caption="Six variants, five states and three sizes, from the Button set in the Figma file.">
+    <div data-pg="button">
+      <PropsPanel name="Button" label="Well Button properties" rows={[
+        { kind: 'variant', name: 'Variant', key: 'variant', value: variants[0] },
+        { kind: 'variant', name: 'State', key: 'state', value: buttonStates[0] },
+        { kind: 'variant', name: 'Size', key: 'size', value: 'Medium' },
+        { kind: 'text', name: 'Label', key: 'label', value: 'Add patients', id: 'wpg-label' },
+        { kind: 'bool', name: 'Show icon', key: 'show', value: true },
+        { kind: 'swap', name: 'Icon', key: 'icon', value: 'plus' },
+      ]}>
+        <span class="btn-demo" data-pg-demo data-size="Medium" aria-hidden="true" style={css(buttonLook(0, 0))}><span class="ico t-mono-small" data-icon>+</span><span data-label>Add patients</span></span>
+      </PropsPanel>
+    </div>
+  </SpecCard>
+  <SpecCard title="The Well Input" bounds caption="Five states, with a label, a description and a mandatory mark, from the Input set in the Figma file.">
+    <div data-pg="input">
+      <PropsPanel name="Input" label="Well Input properties" rows={[
+        { kind: 'variant', name: 'State', key: 'state', value: inputStates[0] },
+        { kind: 'text', name: 'Label', key: 'label', value: 'NHS number', id: 'wpg-in-label' },
+        { kind: 'bool', name: 'Show description', key: 'show', value: true },
+        { kind: 'bool', name: 'Mandatory', key: 'mandatory', value: true },
+      ]}>
+        <span class="in-demo" data-pg-demo aria-hidden="true" style={css(inputLook(0))}>
+          <span class="lab"><span data-label>NHS number</span><span class="req" data-req>*</span></span>
+          <span class="field" data-field>123 456 7890</span>
+          <span class="help" data-help>10 digits, from the prescription.</span>
+        </span>
+      </PropsPanel>
+    </div>
+  </SpecCard>
+</div>
+<style>
+  /* Two cards per row, as on the homepage (.spec-grid in DesignSystems.astro) */
+  .pg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24); }
+  @media (max-width: 1040px) { .pg { grid-template-columns: minmax(0, 1fr); } }
+  /* The homepage demo button (.btn-demo in DesignSystems.astro), in the Well colours */
+  .btn-demo { display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: var(--radius-control); background: var(--bg); color: var(--fg); border: 1px solid var(--bd); box-shadow: var(--ring); outline: 1px solid var(--color-figma-component); outline-offset: 2px; font: 500 12.5px/18px var(--font-sans); white-space: nowrap; }
+  .btn-demo[data-size='Small'] { padding: 3px 8px; font-size: 12px; }
+  .btn-demo[data-size='Large'] { padding: 8px 14px; font-size: 14px; }
+  .in-demo { display: flex; flex-direction: column; gap: 6px; width: 180px; opacity: var(--op); font: 400 12.5px/18px var(--font-sans); outline: 1px solid var(--color-figma-component); outline-offset: 2px; }
+  .lab { font-weight: 500; color: var(--color-text-primary); }
+  .req { color: var(--req); margin-left: 2px; }
+  .field { display: flex; align-items: center; height: 30px; padding: 0 10px; border-radius: var(--radius-control); border: 1px solid var(--bd); background: var(--bg); color: var(--text); box-shadow: var(--ring); }
+  /* Text outside the field is on the card, so it uses the site's text colours, as the homepage demo does */
+  .help { color: var(--color-text-secondary); }
+</style>
+<script>
+  import { gsap, reduceMotion } from '../../lib/motion';
+  import { buttonLook, inputLook, type Look } from '../../data/well-ds';
+
+  // The same logic as the homepage card (DesignSystems.astro): each click moves a value to the next one.
+  document.querySelectorAll<HTMLElement>('[data-well-pg]').forEach((pg) => {
+    const list = (k: string): string[] => JSON.parse(pg.dataset[k]!);
+    const VARIANTS = list('variants'), BSTATES = list('bstates'), ISTATES = list('istates'), SIZES = ['Small', 'Medium', 'Large'];
+    const ICONS = [['plus', '+'], ['arrow', '→'], ['check', '✓']];
+    const next = (l: string[], v: string) => l[(l.indexOf(v) + 1) % l.length];
+    const pop = (el: Element) => { if (!reduceMotion()) gsap.fromTo(el, { scale: 0.94 }, { scale: 1, duration: 0.3, ease: 'back.out(2.2)' }); };
+    pg.querySelectorAll<HTMLElement>('[data-pg]').forEach((card) => {
+      const isButton = card.dataset.pg === 'button';
+      const $ = (sel: string) => card.querySelector<HTMLElement>(sel)!;
+      const demo = $('[data-pg-demo]');
+      const st = { variant: VARIANTS[0], state: (isButton ? BSTATES : ISTATES)[0], size: 'Medium', show: true, mandatory: true, icon: 0 };
+      const setValue = (prop: string, name: string, val: string) => { const b = $(`[data-prop="${prop}"]`); b.textContent = `${val} ▾`; b.setAttribute('aria-label', `${name}: ${val}. Change`); };
+      const paint = () => {
+        const look: Look = isButton ? buttonLook(VARIANTS.indexOf(st.variant), BSTATES.indexOf(st.state)) : inputLook(ISTATES.indexOf(st.state));
+        Object.entries(look.vars).forEach(([k, v]) => demo.style.setProperty(k, v));
+        setValue('state', 'State', st.state);
+        $('[data-prop="show"]').setAttribute('aria-checked', String(st.show));
+        if (isButton) {
+          setValue('variant', 'Variant', st.variant); setValue('size', 'Size', st.size);
+          demo.dataset.size = st.size;
+          $('[data-icon]').hidden = !st.show; $('[data-icon]').textContent = ICONS[st.icon][1];
+          $('[data-icon-name]').textContent = ICONS[st.icon][0];
+          $('[data-prop="icon"]').setAttribute('aria-label', `Icon: ${ICONS[st.icon][0]}. Change`);
+        } else {
+          $('[data-prop="mandatory"]').setAttribute('aria-checked', String(st.mandatory));
+          demo.style.setProperty('--req', pg.dataset.req!);
+          $('[data-req]').hidden = !st.mandatory;
+          $('[data-help]').hidden = !st.show && st.state !== 'Error';
+          $('[data-help]').textContent = st.state === 'Error' ? 'Enter a 10 digit NHS number.' : '10 digits, from the prescription.';
+          $('[data-field]').textContent = st.state === 'Filled' ? '485 777 3456' : '123 456 7890';
+        }
+      };
+      $('.props').addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-prop]'); if (!b) return;
+        const prop = b.dataset.prop;
+        if (prop === 'variant') st.variant = next(VARIANTS, st.variant);
+        else if (prop === 'state') st.state = next(isButton ? BSTATES : ISTATES, st.state);
+        else if (prop === 'size') st.size = next(SIZES, st.size);
+        else if (prop === 'show') st.show = !st.show;
+        else if (prop === 'mandatory') st.mandatory = !st.mandatory;
+        else if (prop === 'icon') st.icon = (st.icon + 1) % ICONS.length;
+        else return;
+        paint(); pop(demo);
+      });
+      $('[data-prop="label"]').addEventListener('input', (e) => { $('[data-label]').textContent = (e.target as HTMLInputElement).value || ' '; });
+      paint();
+    });
+  });
+</script>

@@ -1,0 +1,121 @@
+// The Well design system as content, for the case study page /project/well---design-system.
+// Every value here was read from the Figma file (well-primitives and well-semantic collections, and the kit's own
+// "3. Mode" collection) in November 2026. The hex values describe the Well system and the shadcn kit; they are not
+// this site's styles.
+import type { Pin } from './flex-academy';
+
+/** Well's own raw colours (Figma collection well-primitives): [name, hex]. */
+export const primitives: [string, string][] = [
+  ['hale/50', '#e6edf1'], ['hale/100', '#ccdae3'], ['hale/200', '#99b5c7'], ['hale/300', '#668faa'], ['hale/400', '#336a8e'], ['hale/500', '#014c6b'], ['hale/600', '#013d56'], ['hale/700', '#012e40'], ['hale/800', '#011e2b'], ['hale/900', '#000f15'],
+  ['red/50', '#feecec'], ['red/100', '#fbdada'], ['red/200', '#f7b5b5'], ['red/300', '#f28f8f'], ['red/400', '#ec6a6a'], ['red/500', '#d80606'], ['red/600', '#ae0505'], ['red/700', '#830404'], ['red/800', '#590202'], ['red/900', '#2e0101'],
+  ['orange/50', '#fef0e8'], ['orange/100', '#fce2d1'], ['orange/200', '#f9c4a3'], ['orange/300', '#f6a775'], ['orange/400', '#f28a48'], ['orange/500', '#de5000'], ['orange/600', '#b24000'], ['orange/700', '#863000'], ['orange/800', '#592000'], ['orange/900', '#2d1000'],
+  ['amber/50', '#fef8ec'], ['amber/100', '#fef1d9'], ['amber/200', '#fde3b3'], ['amber/300', '#fbd48c'], ['amber/400', '#fac666'], ['amber/500', '#f59e0b'], ['amber/600', '#c47e09'], ['amber/700', '#935f07'], ['amber/800', '#623f04'], ['amber/900', '#312002'],
+  ['yellow/50', '#fefcec'], ['yellow/100', '#fef9d9'], ['yellow/200', '#fdf3b3'], ['yellow/300', '#fced8c'], ['yellow/400', '#fae766'], ['yellow/500', '#fbbf24'], ['yellow/600', '#c9991d'], ['yellow/700', '#977316'], ['yellow/800', '#644c0e'], ['yellow/900', '#322607'],
+  ['neutral/50', '#fafafa'], ['neutral/100', '#f4f4f4'], ['neutral/200', '#e2e2e2'], ['neutral/300', '#c8c8c8'], ['neutral/400', '#ababab'], ['neutral/500', '#888888'], ['neutral/600', '#636363'], ['neutral/700', '#454545'], ['neutral/800', '#333333'], ['neutral/900', '#262525'],
+  ['tonic/dark', '#006666'], ['tonic/default', '#03a58e'], ['tonic/light', '#99e3d9'], ['blue/sky', '#cfebf6'], ['blue/bright', '#2359bf'], ['purple/default', '#744a96'], ['purple/light', '#c495ea'], ['violet/default', '#ead2f9'], ['violet/light', '#fdecff'], ['misc/burgundy', '#81280c'],
+  ['misc/white', '#ffffff'], ['misc/black', '#262525'],
+];
+const hexOf = Object.fromEntries(primitives);
+
+/** The colour wall: one row per colour family. White and black are left out (they repeat other swatches). */
+export const families = ['hale', 'red', 'orange', 'amber', 'yellow', 'neutral'].map((f) => ({ name: f, swatches: primitives.filter(([n]) => n.startsWith(`${f}/`)) }))
+  .concat([{ name: 'brand extras', swatches: primitives.filter(([n]) => /^(tonic|blue|purple|violet)\/|burgundy/.test(n)) }]);
+
+/** Named tokens (Figma collection well-semantic): name -> the raw colour it points at. The last three were added in 2026 for this case study. */
+export const semantic: Record<string, string> = {
+  'color/primary/default': 'hale/500', 'color/text/primary': 'neutral/900', 'color/text/secondary': 'neutral/600', 'color/surface/default': 'misc/white',
+  'color/feedback/error': 'red/500',
+  'color/button/primary/bg': 'hale/500', 'color/button/primary/bg-hover': 'hale/600', 'color/button/primary/bg-disabled': 'hale/300', 'color/button/primary/fg': 'misc/white', 'color/button/primary/fg-disabled': 'misc/white',
+  'color/button/secondary/bg': 'hale/50', 'color/button/secondary/bg-hover': 'hale/100', 'color/button/secondary/bg-disabled': 'hale/50', 'color/button/secondary/fg': 'hale/500', 'color/button/secondary/fg-disabled': 'hale/300',
+  'color/button/destructive/bg': 'red/500', 'color/button/destructive/bg-hover': 'red/600', 'color/button/destructive/bg-disabled': 'red/100', 'color/button/destructive/fg': 'misc/white', 'color/button/destructive/fg-disabled': 'red/200',
+  'color/button/outline/border': 'neutral/200', 'color/button/outline/border-hover': 'neutral/400', 'color/button/outline/bg': 'misc/white', 'color/button/outline/bg-hover': 'neutral/100', 'color/button/outline/fg': 'hale/500', 'color/button/outline/fg-disabled': 'neutral/400',
+  'color/button/ghost/bg-hover': 'neutral/100', 'color/button/ghost/fg': 'hale/500', 'color/button/ghost/fg-disabled': 'neutral/400',
+  'color/button/link/fg': 'hale/500', 'color/button/link/fg-hover': 'hale/600', 'color/button/link/fg-disabled': 'neutral/400',
+  'color/border/input': 'neutral/500', 'color/border/focus': 'hale/500', 'color/surface/selected': 'hale/50',
+};
+/** The hex value of a Well token (a named token or a raw colour). */
+export const well = (token: string) => hexOf[semantic[token] ?? token];
+
+/** WCAG contrast ratio of two hex colours. */
+export function contrast(a: string, b: string) {
+  const lum = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** One row of the contrast table: a pair of Well colours and what WCAG AA asks for it. */
+export type ContrastRow = { pair: string; kind: 'text' | 'line'; well: [fg: string, bg: string]; needs: number; later?: boolean };
+export const contrastRows: ContrastRow[] = [
+  { pair: 'Primary button text', kind: 'text', well: [well('color/button/primary/fg'), well('color/button/primary/bg')], needs: 4.5 },
+  { pair: 'Secondary button text', kind: 'text', well: [well('color/button/secondary/fg'), well('color/button/secondary/bg')], needs: 4.5 },
+  { pair: 'Red button text', kind: 'text', well: [well('color/button/destructive/fg'), well('color/button/destructive/bg')], needs: 4.5 },
+  { pair: 'Outline and ghost button text', kind: 'text', well: [well('color/button/outline/fg'), '#ffffff'], needs: 4.5 },
+  { pair: 'Body text on white', kind: 'text', well: [well('color/text/primary'), '#ffffff'], needs: 4.5 },
+  { pair: 'Supporting text on white', kind: 'text', well: [well('color/text/secondary'), '#ffffff'], needs: 4.5 },
+  { pair: 'Error text on white', kind: 'text', well: [well('color/feedback/error'), '#ffffff'], needs: 4.5 },
+  { pair: 'Warning badge: dark text on a pale fill', kind: 'text', well: [well('amber/800'), well('amber/100')], needs: 4.5 },
+  { pair: 'Input focus ring', kind: 'line', well: [well('color/border/focus'), '#ffffff'], needs: 3, later: true },
+  { pair: 'Input border', kind: 'line', well: [well('color/border/input'), '#ffffff'], needs: 3, later: true },
+];
+
+// ---- Playground: the Button and the Input, drawn with Well's tokens ----
+export const variants = ['Primary', 'Secondary', 'Destructive', 'Outline', 'Ghost', 'Link'] as const;
+export const buttonStates = ['Default', 'Hover', 'Focus', 'Loading', 'Disabled'] as const;
+/** Button sizes, from the Figma component: height, side padding, font size and line height. */
+export const sizes = { Small: [32, 12, 12, 16], Default: [36, 16, 14, 20], Large: [40, 32, 14, 20] } as const;
+/** Icons for the Button's Left Icon property (Lucide, as in the Figma file). */
+export const icons = ['plus', 'arrow-right', 'check'] as const;
+export const inputStates = ['Default', 'Focus', 'Filled', 'Error', 'Disabled'] as const;
+
+/** One line of the token list under the playground. */
+export type TokenLine = { token: string; what: string; value: string; color?: string };
+export type Look = { vars: Record<string, string>; lines: TokenLine[]; off: boolean };
+// The Button's focus ring in the Figma file: a grey ring at 50%. It has no Well token yet.
+const BUTTON_RING = ['#a3a3a3', 'rgba(163, 163, 163, 0.5)'];
+const tokenLine = (token: string, what: string): TokenLine => ({ token, what, value: `${well(token)} · ${semantic[token]}`, color: well(token) });
+
+export function buttonLook(variant: number, state: number): Look {
+  const st = buttonStates[state];
+  const off = st === 'Loading' || st === 'Disabled';
+  const vars: Record<string, string> = { '--bg': 'transparent', '--bd': 'transparent', '--ring': 'none' };
+  const lines: TokenLine[] = [];
+  const name = (part: string) => `color/button/${variants[variant].toLowerCase()}/${part}`;
+  const has = (part: string) => name(part) in semantic;
+  const use = (cssVar: string, part: string, what: string) => { vars[cssVar] = well(name(part)); lines.push(tokenLine(name(part), what)); };
+  const bg = off && has('bg-disabled') ? 'bg-disabled' : st === 'Hover' && has('bg-hover') ? 'bg-hover' : has('bg') ? 'bg' : '';
+  if (bg) use('--bg', bg, 'background');
+  use('--fg', off ? 'fg-disabled' : st === 'Hover' && has('fg-hover') ? 'fg-hover' : 'fg', 'label');
+  if (has('border')) use('--bd', st === 'Hover' ? 'border-hover' : 'border', 'border');
+  if (st === 'Focus') { vars['--ring'] = `0 0 0 3px ${BUTTON_RING[1]}`; lines.push({ token: 'focus ring', what: 'no Well token yet', value: `${BUTTON_RING[0]} at 50%`, color: BUTTON_RING[0] }); }
+  return { vars, lines, off };
+}
+
+export function inputLook(state: number): Look {
+  const st = inputStates[state];
+  const vars: Record<string, string> = { '--ring': 'none', '--op': st === 'Disabled' ? '0.5' : '1' };
+  const lines: TokenLine[] = [];
+  const pick = (cssVar: string, token: string, what: string) => { vars[cssVar] = well(token); lines.push(tokenLine(token, what)); };
+  pick('--label', 'color/text/primary', 'label');
+  pick('--bg', 'color/surface/default', 'field background');
+  if (st === 'Error') pick('--bd', 'color/feedback/error', 'border and message');
+  else if (st === 'Focus') pick('--bd', 'color/border/focus', 'border and focus ring');
+  else pick('--bd', 'color/border/input', 'border');
+  if (st === 'Filled') pick('--text', 'color/text/primary', 'typed text');
+  else pick('--text', 'color/text/secondary', 'placeholder');
+  vars['--help'] = st === 'Error' ? vars['--bd'] : well('color/text/secondary');
+  if (st === 'Focus') vars['--ring'] = `0 0 0 3px color-mix(in srgb, ${vars['--bd']} 25%, transparent)`;
+  if (st === 'Disabled') lines.push({ token: 'opacity', what: 'the whole field', value: '50%' });
+  return { vars, lines, off: st === 'Disabled' };
+}
+
+// ---- Pins (InspectPins): x, y, w, h are pixels on each picture ----
+/** The large primary Button on a 160 x 80 canvas (the vector picture; the button is 107 x 40, shown at 4x). */
+export const buttonPins: Pin[] = [
+  { name: 'Button', kind: 'Container: background, corner radius and padding', x: 26.5, y: 20, w: 107, h: 40, props: [['c', 'color/button/primary/bg', 'background'], ['s', 'radius', 'corner radius'], ['s', 'padding-y', 'padding top and bottom'], ['s', 'padding-x', 'padding left and right, large size']] },
+  { name: 'Label', kind: 'Label: colour and text style', x: 58.5, y: 33.5, w: 43, h: 13, props: [['c', 'color/button/primary/fg', 'label'], ['t', 'Button label', 'Gilroy Alt Medium, 14 on 20']] },
+];
+export const buttonPinTokens: Record<string, [string, string]> = Object.fromEntries(['color/button/primary/bg', 'color/button/primary/fg'].map((t) => [t, [well(t), well(t)]]));
+export const buttonPinSpaces: Record<string, string> = { radius: '8', 'padding-y': '8', 'padding-x': '32' };
